@@ -265,6 +265,28 @@ def request_booking(body: PortalBookingIn, idempotency_key: str | None = Header(
             "message": "Booking request received. It will be confirmed by our operations team."}
 
 
+@router.get("/reference")
+def portal_reference(actor: Actor = Depends(get_portal_actor), db: Session = Depends(get_db)):
+    """Non-sensitive lookup data for portal forms (no carriers, rates, costs or internal settings)."""
+    from app.models import Country, Currency
+
+    return {
+        "countries": [{"code": c.code, "name": c.name, "is_origin": c.is_origin, "is_destination": c.is_destination, "is_active": c.is_active}
+                      for c in db.execute(select(Country).where(Country.is_active.is_(True)).order_by(Country.name)).scalars()],
+        "currencies": [{"code": c.code, "name": c.name, "is_active": True}
+                       for c in db.execute(select(Currency).where(Currency.is_active.is_(True)).order_by(Currency.code)).scalars()],
+        "services": [{"id": s.id, "code": s.code, "name": s.name, "is_active": True, "description": s.description}
+                     for s in db.execute(select(Service).where(Service.is_active.is_(True)).order_by(Service.name)).scalars()],
+        "shipping_terms": [{"id": t.id, "code": t.code, "name": t.name, "duties_payer": t.duties_payer, "taxes_payer": t.taxes_payer,
+                            "customer_wording": t.customer_wording, "is_active": True}
+                           for t in db.execute(select(ShippingTerm).where(ShippingTerm.is_active.is_(True)).order_by(ShippingTerm.code)).scalars()],
+        "document_types": [{"code": t.code, "name": t.name, "customer_uploadable": t.customer_uploadable, "is_active": True}
+                           for t in db.execute(select(DocumentType).where(DocumentType.is_active.is_(True))).scalars()],
+        "booking_terms": settings_service.get_setting(db, "booking_terms_text"),
+        "statuses": [], "carriers": [], "claim_policies": [], "tax_rates": [],
+    }
+
+
 @router.get("/booking-terms")
 def booking_terms(actor: Actor = Depends(get_portal_actor), db: Session = Depends(get_db)):
     return {"terms": settings_service.get_setting(db, "booking_terms_text"),

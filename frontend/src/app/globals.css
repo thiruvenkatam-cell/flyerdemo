@@ -1,0 +1,102 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --bg: #f5f6fa;
+  --surface: #ffffff;
+  --surface-2: #f0f2f8;
+  --border: #e1e4ee;
+  --text: #161a2e;
+  --muted: #5c6385;
+  --brand: #2b3b87;
+  --brand-600: #24327a;
+  --brand-50: #eef0fa;
+  --ring: #5a6fd6;
+  --success: #15803d;
+  --success-bg: #e8f6ee;
+  --warning: #a16207;
+  --warning-bg: #fdf5e1;
+  --danger: #b91c1c;
+  --danger-bg: #fdecec;
+  --info: #1d4ed8;
+  --info-bg: #e9f0fe;
+  --neutral-bg: #eef0f4;
+}
+
+.dark {
+  --bg: #0f1220;
+  --surface: #171b2e;
+  --surface-2: #1e2339;
+  --border: #2b3150;
+  --text: #e6e8f2;
+  --muted: #9aa1c2;
+  --brand: #7f90f0;
+  --brand-600: #6d7fe6;
+  --brand-50: #22284a;
+  --ring: #8fa0ff;
+  --success: #4ade80;
+  --success-bg: #12301f;
+  --warning: #facc15;
+  --warning-bg: #352c0c;
+  --danger: #f87171;
+  --danger-bg: #3a1414;
+  --info: #93b4ff;
+  --info-bg: #17254a;
+  --neutral-bg: #23283f;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-border: var(--border);
+  --color-text: var(--text);
+  --color-muted: var(--muted);
+  --color-brand: var(--brand);
+  --color-brand-600: var(--brand-600);
+  --color-brand-50: var(--brand-50);
+  --color-ring: var(--ring);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --color-warning: var(--warning);
+  --color-warning-bg: var(--warning-bg);
+  --color-danger: var(--danger);
+  --color-danger-bg: var(--danger-bg);
+  --color-info: var(--info);
+  --color-info-bg: var(--info-bg);
+  --color-neutral-bg: var(--neutral-bg);
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+
+html,
+body {
+  background: var(--bg);
+  color: var(--text);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 14px;
+  -webkit-font-smoothing: antialiased;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+dialog::backdrop {
+  background: rgb(10 12 25 / 0.45);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

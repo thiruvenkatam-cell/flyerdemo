@@ -1,0 +1,10 @@
+export const LEAD_STATUSES = ["new", "contacted", "qualification", "quotation_in_progress", "quotation_sent", "follow_up_required", "converted", "lost", "cancelled"];
+export const QUOTE_STATUSES = ["draft", "pending_approval", "approved", "sent", "accepted", "rejected", "expired", "converted", "cancelled"];
+export const BOOKING_STATUSES = ["draft", "requested", "confirmed", "cancelled", "rejected"];
+export const TICKET_CATEGORIES = ["tracking_enquiry", "delay", "customs_issue", "missing_shipment", "damaged_shipment", "failed_delivery", "invoice_payment", "booking_correction", "other"];
+export const TICKET_STATUSES = ["open", "in_progress", "awaiting_customer", "resolved", "closed"];
+export const CLAIM_STATUSES = ["submitted", "under_investigation", "awaiting_info", "pending_approval", "approved", "partially_approved", "rejected", "paid", "closed", "withdrawn"];
+export const EXCEPTION_KINDS = ["stale_tracking", "carrier_api_failure", "eta_exceeded", "customs_hold", "failed_delivery", "missing_carrier_reference", "conflicting_events", "damage", "other"];
+export const CUSTOMS_STATUSES = ["not_required", "documents_pending", "documents_submitted", "info_requested", "under_review", "hold", "cleared", "rejected"];
+export const PAYMENT_METHODS = ["bank_transfer", "cash", "cheque", "card_terminal", "upi", "other"];
+export const DELIVERY_RESULTS = ["delivered", "attempted", "recipient_unavailable", "address_issue", "refused", "rescheduled", "other"];

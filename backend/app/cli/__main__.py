@@ -121,6 +121,20 @@ def cmd_seed_dev(_args) -> None:
         seed(db)
 
 
+def cmd_apply_sql(args) -> None:
+    """Apply a trusted SQL file shipped with the deployment (e.g. runtime role grants)."""
+    from sqlalchemy import text
+
+    from app.core.db import engine
+
+    lines = [line.split("--", 1)[0] for line in open(args.path, encoding="utf-8").read().splitlines()]
+    statements = [s.strip() for s in "\n".join(lines).split(";") if s.strip()]
+    with engine.begin() as conn:
+        for stmt in statements:
+            conn.execute(text(stmt))
+    print(f"Applied {args.path}")
+
+
 def main() -> None:
     configure_logging(get_settings().log_level, as_json=False)
     p = argparse.ArgumentParser(prog="python -m app.cli")
@@ -133,6 +147,9 @@ def main() -> None:
     sub.add_parser("seed-dev").set_defaults(fn=cmd_seed_dev)
     sub.add_parser("worker").set_defaults(fn=cmd_worker)
     sub.add_parser("run-jobs").set_defaults(fn=cmd_run_jobs)
+    sq = sub.add_parser("apply-sql")
+    sq.add_argument("path")
+    sq.set_defaults(fn=cmd_apply_sql)
     args = p.parse_args()
     args.fn(args)
 

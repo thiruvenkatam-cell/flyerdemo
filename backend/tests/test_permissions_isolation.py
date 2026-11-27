@@ -157,4 +157,8 @@ def test_portal_reference_exposes_no_internal_data(portal, client):
     assert r["countries"] and r["services"] and r["shipping_terms"]
     assert r["carriers"] == [] and "rate_cards" not in r
     assert all(set(s) <= {"id", "code", "name", "is_active", "description"} for s in r["services"])
-    assert client.get("/api/v1/portal/reference").status_code == 401
+    from fastapi.testclient import TestClient
+
+    from app.main import app
+
+    assert TestClient(app).get("/api/v1/portal/reference").status_code == 401  # fresh client: no cookies

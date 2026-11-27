@@ -63,7 +63,7 @@ def _customer_events(db: Session, s: Shipment, defs: dict) -> list[dict]:
 
 def portal_shipment_summary(s: Shipment, defs: dict) -> dict:
     return {"id": s.id, "reference": s.reference, "tracking_number": s.tracking_number, "customer_id": s.customer_id,
-            "status": defs[s.current_status].customer_label, "status_category": defs[s.current_status].category,
+            "status": defs[s.current_status].customer_label, "status_category": defs[s.current_status].category, "status_code": s.current_status,
             "origin": f"{s.origin_city}, {s.origin_country}", "destination": f"{s.destination_city}, {s.destination_country}",
             "consignee_name": s.consignee.get("name"), "package_count": s.package_count,
             "estimated_delivery_from": s.estimated_delivery_from, "estimated_delivery_to": s.estimated_delivery_to,
@@ -499,7 +499,7 @@ def track(tracking_number: str, request: Request, db: Session = Depends(get_db))
         raise NotFound("Tracking number")
     defs = _status_labels(db)
     show_city = settings_service.get_setting(db, "public_tracking_show_city")
-    out = {"tracking_number": s.tracking_number, "status": defs[s.current_status].customer_label,
+    out = {"tracking_number": s.tracking_number, "status": defs[s.current_status].customer_label, "status_code": s.current_status,
            "status_category": defs[s.current_status].category,
            "origin": f"{s.origin_city}, {s.origin_country}" if show_city else s.origin_country,
            "destination": f"{s.destination_city}, {s.destination_country}" if show_city else s.destination_country,

@@ -172,7 +172,7 @@ def test_public_tracking_limits_and_rate_limit(client, confirmed_shipment):
     r = client.get(f"/api/v1/public/track/{s['tracking_number']}")
     body = r.json()
     assert r.status_code == 200
-    assert set(body) <= {"tracking_number", "status", "status_category", "origin", "destination", "estimated_delivery_from",
+    assert set(body) <= {"tracking_number", "status", "status_code", "status_category", "origin", "destination", "estimated_delivery_from",
                          "estimated_delivery_to", "estimate_note", "delivered_at", "package_count", "events"}
     assert client.get("/api/v1/public/track/FWAAAAAAAAAA").status_code == 404
     codes = [client.get(f"/api/v1/public/track/FW{i:010d}").status_code for i in range(40)]

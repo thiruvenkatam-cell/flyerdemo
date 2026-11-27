@@ -50,15 +50,23 @@ export function todayISO(offsetDays = 0): string {
   return d.toISOString().slice(0, 10);
 }
 
-type Tone = "success" | "warning" | "danger" | "info" | "neutral" | "brand";
+export type Tone = "success" | "warning" | "danger" | "info" | "neutral" | "brand" | "violet" | "teal";
+
+const TONES: Record<string, Tone> = {};
+const set = (tone: Tone, keys: string[]) => keys.forEach((k) => (TONES[k] = tone));
+// Shipment journey: each stage has its own colour.
+set("brand", ["booking_confirmed", "draft", "new", "open", "submitted"]);
+set("violet", ["pre_transit", "pickup_scheduled", "scheduled", "assigned", "requested", "pending_approval", "under_review", "quotation_in_progress", "qualification", "contacted"]);
+set("info", ["picked_up", "received_origin_facility", "processing_origin", "dispatched", "in_transit", "arrived_destination_facility", "en_route", "in_progress",
+  "under_investigation", "issued", "sent", "quotation_sent"]);
+set("warning", ["customs_clearance_required", "documents_pending", "documents_submitted", "info_requested", "partially_paid", "awaiting_customer", "awaiting_info",
+  "follow_up_required", "on_hold", "medium", "pending", "queued", "logged_only", "partially_approved", "unreconciled", "delivery_attempted", "return_in_progress", "customs"]);
+set("teal", ["out_for_delivery", "customs_cleared", "cleared", "delivery", "approved", "accepted", "converted"]);
+set("success", ["delivered", "paid", "collected", "resolved", "closed", "reconciled", "active", "fulfilled", "low", "terminal"]);
+set("danger", ["customs_hold", "hold", "overdue", "failed", "rejected", "delivery_exception", "void", "cancelled", "lost", "high", "urgent", "returned", "expired",
+  "dismissed", "exception", "withdrawn"]);
 
 /** Consistent meaning for status colours across the app. */
 export function statusTone(status: string | null | undefined): Tone {
-  const s = (status || "").toLowerCase();
-  if (["delivered", "paid", "accepted", "converted", "approved", "cleared", "customs_cleared", "collected", "resolved", "closed", "reconciled", "sent", "active", "fulfilled"].includes(s)) return "success";
-  if (["customs_hold", "hold", "overdue", "failed", "rejected", "delivery_exception", "void", "cancelled", "lost", "high", "urgent", "returned", "expired", "dismissed"].includes(s)) return "danger";
-  if (["pending_approval", "partially_paid", "delivery_attempted", "info_requested", "documents_pending", "awaiting_customer", "follow_up_required", "pending_approval", "requested", "medium", "on_hold", "pending", "queued", "return_in_progress", "logged_only", "partially_approved", "unreconciled"].includes(s)) return "warning";
-  if (["in_transit", "dispatched", "out_for_delivery", "picked_up", "in_progress", "under_investigation", "under_review", "issued", "en_route", "assigned", "arrived_destination_facility", "customs_clearance_required"].includes(s)) return "info";
-  if (["draft", "new", "open", "scheduled", "booking_confirmed", "pickup_scheduled", "submitted"].includes(s)) return "brand";
-  return "neutral";
+  return TONES[(status || "").toLowerCase()] ?? "neutral";
 }

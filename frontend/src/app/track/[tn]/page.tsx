@@ -2,23 +2,28 @@
 
 import { use } from "react";
 import { Logo, ThemeToggle } from "@/components/brand";
+import { ShipmentProgress } from "@/components/shipment-progress";
 import { Alert, Card, KV, LinkButton, Spinner, StatusBadge } from "@/components/ui";
 import { ApiError } from "@/lib/api";
 import { date, dateTime } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 
-type Track = { tracking_number: string; status: string; status_category: string; origin: string; destination: string; estimated_delivery_from: string | null; estimated_delivery_to: string | null; estimate_note: string; delivered_at: string | null; package_count: number; events?: { time: string; status: string | null; location: string | null }[] };
+type Track = { tracking_number: string; status: string; status_code?: string; status_category: string; origin: string; destination: string; estimated_delivery_from: string | null; estimated_delivery_to: string | null; estimate_note: string; delivered_at: string | null; package_count: number; events?: { time: string; status: string | null; location: string | null }[] };
 
 export default function TrackPage({ params }: { params: Promise<{ tn: string }> }) {
   const { tn } = use(params);
   const { data, error, loading } = useApi<Track>(`/public/track/${encodeURIComponent(tn)}`);
   return (
     <div className="min-h-screen">
-      <header className="border-b border-border bg-surface">
-        <div className="mx-auto flex max-w-3xl items-center justify-between px-4 py-3"><Logo /><ThemeToggle /></div>
+      <header className="brand-gradient relative overflow-hidden text-white">
+        <div className="pointer-events-none absolute -right-10 -top-16 h-60 w-60 rounded-full bg-sky-400/30 blur-3xl" aria-hidden />
+        <div className="relative mx-auto flex max-w-3xl items-center justify-between px-4 py-4"><Logo light /><ThemeToggle /></div>
+        <div className="relative mx-auto max-w-3xl px-4 pb-16 pt-4">
+          <p className="text-sm text-white/70">Tracking number</p>
+          <h1 className="tabular text-3xl font-extrabold tracking-wide">{tn}</h1>
+        </div>
       </header>
-      <main className="mx-auto max-w-3xl px-4 py-6">
-        <h1 className="mb-4 text-xl font-semibold">Tracking {tn}</h1>
+      <main className="relative mx-auto -mt-10 max-w-3xl px-4 pb-10">
         {loading ? <Spinner /> : error ? (
           <Alert tone={error instanceof ApiError && error.status === 429 ? "warning" : "danger"} title={error instanceof ApiError && error.status === 404 ? "Tracking number not found" : "Unable to load tracking"}>
             {error instanceof ApiError && error.status === 404 ? "Check the number and try again. Tracking numbers start with FW and have 12 characters." : error.message}
@@ -26,7 +31,8 @@ export default function TrackPage({ params }: { params: Promise<{ tn: string }> 
         ) : data && (
           <div className="grid gap-4">
             <Card>
-              <div className="mb-3 flex flex-wrap items-center gap-2"><StatusBadge status={data.delivered_at ? "delivered" : data.status_category} label={data.status} /></div>
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-2"><p className="text-lg font-semibold">{data.status}</p><StatusBadge status={data.status_code ?? data.status_category} label={data.delivered_at ? "Delivered" : "In progress"} /></div>
+              <div className="mb-6"><ShipmentProgress code={data.status_code} category={data.status_category} /></div>
               <KV items={[["From", data.origin], ["To", data.destination], ["Pieces", data.package_count],
                 [data.delivered_at ? "Delivered" : "Estimated delivery", data.delivered_at ? dateTime(data.delivered_at) : data.estimated_delivery_to ? `${date(data.estimated_delivery_from)} – ${date(data.estimated_delivery_to)}` : "To be confirmed"]]} />
               {!data.delivered_at && <p className="mt-3 text-xs text-muted">{data.estimate_note}</p>}

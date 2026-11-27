@@ -1,6 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
+import { FileCheck2, PackageSearch, Plane, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -12,18 +13,43 @@ import { api, ApiError } from "@/lib/api";
 
 const loginSchema = z.object({ email: z.string().trim().email("Enter a valid email"), password: z.string().min(1, "Enter your password") });
 
+const POINTS = [
+  { icon: PackageSearch, text: "Track every shipment from pickup to delivery" },
+  { icon: FileCheck2, text: "Customs documents in one place" },
+  { icon: ShieldCheck, text: "Secure, private and fully audited" },
+];
+
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
-    <div className="flex min-h-screen flex-col">
-      <div className="flex justify-end p-3"><ThemeToggle /></div>
-      <main className="flex flex-1 items-start justify-center px-4 pt-6 sm:pt-16">
-        <div className="w-full max-w-sm rounded-lg border border-border bg-surface p-6">
-          <div className="mb-5"><Logo /></div>
-          <h1 className="text-lg font-semibold">{title}</h1>
-          {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
-          <div className="mt-5">{children}</div>
+    <div className="grid min-h-screen lg:grid-cols-2">
+      <aside className="brand-gradient relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between">
+        <div className="pointer-events-none absolute -left-20 bottom-0 h-80 w-80 rounded-full bg-sky-400/30 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute right-0 top-10 h-72 w-72 rounded-full bg-fuchsia-500/25 blur-3xl" aria-hidden />
+        <Plane className="pointer-events-none absolute right-12 top-1/3 h-48 w-48 -rotate-12 text-white/10" aria-hidden />
+        <Logo light />
+        <div className="relative">
+          <h2 className="max-w-md text-4xl font-extrabold leading-tight">Moving the world, one parcel at a time.</h2>
+          <ul className="mt-8 grid gap-3">
+            {POINTS.map((p) => (
+              <li key={p.text} className="flex items-center gap-3 text-white/85">
+                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-white/15"><p.icon className="h-4 w-4" aria-hidden /></span>{p.text}
+              </li>
+            ))}
+          </ul>
         </div>
-      </main>
+        <p className="relative text-xs text-white/50">Air cargo & express · Shipping · Warehousing · E-commerce</p>
+      </aside>
+      <div className="flex flex-col">
+        <div className="flex justify-end p-3"><ThemeToggle /></div>
+        <main className="flex flex-1 items-start justify-center px-4 pt-4 sm:items-center sm:pt-0">
+          <div className="animate-in w-full max-w-sm">
+            <div className="mb-8 lg:hidden"><Logo /></div>
+            <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
+            {subtitle && <p className="mt-1.5 text-sm text-muted">{subtitle}</p>}
+            <div className="mt-7 rounded-2xl border border-border bg-surface p-6 shadow-card">{children}</div>
+          </div>
+        </main>
+      </div>
     </div>
   );
 }

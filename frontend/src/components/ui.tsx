@@ -1,34 +1,30 @@
 "use client";
 
 import Link from "next/link";
-import { AlertCircle, CheckCircle2, ChevronRight, Info, Loader2, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { AlertCircle, CheckCircle2, ChevronRight, Inbox, Info, Loader2, X, type LucideIcon } from "lucide-react";
 import React, { createContext, forwardRef, useCallback, useContext, useEffect, useId, useRef, useState } from "react";
 import { cn } from "@/lib/cn";
-import { humanize, statusTone } from "@/lib/format";
+import { humanize, statusTone, type Tone } from "@/lib/format";
+import { ACCENTS, sectionFor, type AccentName } from "@/lib/nav";
 
 /* ---------------- Buttons ---------------- */
-type BtnVariant = "primary" | "secondary" | "ghost" | "danger";
+type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "success";
 const btn: Record<BtnVariant, string> = {
-  primary: "bg-brand text-white hover:bg-brand-600 dark:text-[#0f1220]",
-  secondary: "bg-surface border border-border text-text hover:bg-surface-2",
-  ghost: "text-text hover:bg-surface-2",
-  danger: "bg-danger text-white hover:opacity-90 dark:text-[#0f1220]",
+  primary: "bg-gradient-to-b from-[#3346a3] to-brand text-white shadow-sm shadow-brand/30 hover:from-brand hover:to-brand-600 dark:from-brand dark:to-brand dark:text-[#0b1020]",
+  secondary: "bg-surface border border-border text-text shadow-sm hover:border-ring/50 hover:bg-brand-50",
+  ghost: "text-text hover:bg-brand-50",
+  danger: "bg-gradient-to-b from-rose-500 to-rose-600 text-white shadow-sm shadow-rose-600/30 hover:from-rose-600 hover:to-rose-700",
+  success: "bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-600/30 hover:from-emerald-600 hover:to-emerald-700",
 };
+const btnSize = { sm: "h-8 px-3 text-[13px]", md: "h-10 px-4 text-sm" };
 
 export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: BtnVariant; size?: "sm" | "md"; loading?: boolean }>(
   function Button({ variant = "primary", size = "md", loading, className, children, disabled, ...rest }, ref) {
     return (
-      <button
-        ref={ref}
-        disabled={disabled || loading}
-        className={cn(
-          "inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-          size === "sm" ? "h-8 px-2.5 text-[13px]" : "h-9 px-3.5 text-sm",
-          btn[variant],
-          className,
-        )}
-        {...rest}
-      >
+      <button ref={ref} disabled={disabled || loading}
+        className={cn("inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-all active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100",
+          btnSize[size], btn[variant], className)} {...rest}>
         {loading && <Loader2 className="h-4 w-4 animate-spin" aria-hidden />}
         {children}
       </button>
@@ -37,33 +33,25 @@ export const Button = forwardRef<HTMLButtonElement, React.ButtonHTMLAttributes<H
 );
 
 export function LinkButton({ href, variant = "primary", size = "md", className, children }: { href: string; variant?: BtnVariant; size?: "sm" | "md"; className?: string; children: React.ReactNode }) {
-  return (
-    <Link href={href} className={cn("inline-flex items-center justify-center gap-1.5 rounded-md font-medium transition-colors", size === "sm" ? "h-8 px-2.5 text-[13px]" : "h-9 px-3.5 text-sm", btn[variant], className)}>
-      {children}
-    </Link>
-  );
+  return <Link href={href} className={cn("inline-flex items-center justify-center gap-1.5 rounded-lg font-medium transition-all active:scale-[0.98]", btnSize[size], btn[variant], className)}>{children}</Link>;
 }
 
 /* ---------------- Form controls ---------------- */
-const control = "w-full rounded-md border border-border bg-surface px-2.5 text-sm text-text placeholder:text-muted focus:border-ring focus:outline-none focus:ring-2 focus:ring-ring/30 disabled:opacity-60 aria-[invalid=true]:border-danger";
+const control = "w-full rounded-lg border border-border bg-surface px-3 text-sm text-text shadow-[inset_0_1px_1px_rgb(0_0_0/0.03)] placeholder:text-muted/80 transition-colors hover:border-ring/40 focus:border-ring focus:outline-none focus:ring-4 focus:ring-ring/15 disabled:cursor-not-allowed disabled:bg-surface-2 disabled:opacity-70 aria-[invalid=true]:border-danger aria-[invalid=true]:ring-danger/15";
 
 export const Input = forwardRef<HTMLInputElement, React.InputHTMLAttributes<HTMLInputElement>>(function Input({ className, ...p }, ref) {
-  return <input ref={ref} className={cn(control, "h-9", className)} {...p} />;
+  return <input ref={ref} className={cn(control, "h-10", className)} {...p} />;
 });
 export const Textarea = forwardRef<HTMLTextAreaElement, React.TextareaHTMLAttributes<HTMLTextAreaElement>>(function Textarea({ className, ...p }, ref) {
-  return <textarea ref={ref} className={cn(control, "min-h-20 py-2", className)} {...p} />;
+  return <textarea ref={ref} className={cn(control, "min-h-24 py-2", className)} {...p} />;
 });
 export const Select = forwardRef<HTMLSelectElement, React.SelectHTMLAttributes<HTMLSelectElement>>(function Select({ className, children, ...p }, ref) {
-  return (
-    <select ref={ref} className={cn(control, "h-9 pr-8", className)} {...p}>
-      {children}
-    </select>
-  );
+  return <select ref={ref} className={cn(control, "h-10 cursor-pointer pr-8", className)} {...p}>{children}</select>;
 });
 
 export function Field({ label, error, hint, children, required, className, htmlFor }: { label: string; error?: string; hint?: string; children: React.ReactNode; required?: boolean; className?: string; htmlFor?: string }) {
   const autoId = useId();
-  // Associate the label with a single native control child so screen readers announce it.
+  // Associate the label with a single control child so screen readers announce it.
   let id = htmlFor;
   if (!id && React.isValidElement(children)) {
     const props = children.props as { id?: string };
@@ -71,57 +59,71 @@ export function Field({ label, error, hint, children, required, className, htmlF
     if (!props.id) children = React.cloneElement(children as React.ReactElement<{ id?: string; "aria-invalid"?: boolean }>, { id, "aria-invalid": error ? true : undefined });
   }
   return (
-    <div className={cn("flex flex-col gap-1", className)}>
+    <div className={cn("flex flex-col gap-1.5", className)}>
       <label htmlFor={id} className="text-[13px] font-medium text-text">
         {label}
         {required && <span className="text-danger"> *</span>}
       </label>
       {children}
-      {error ? <p role="alert" className="text-xs text-danger">{error}</p> : hint ? <p className="text-xs text-muted">{hint}</p> : null}
+      {error ? <p role="alert" className="flex items-center gap-1 text-xs text-danger"><AlertCircle className="h-3.5 w-3.5" aria-hidden />{error}</p> : hint ? <p className="text-xs text-muted">{hint}</p> : null}
     </div>
   );
 }
 
 export function Checkbox({ label, ...p }: React.InputHTMLAttributes<HTMLInputElement> & { label: React.ReactNode }) {
   return (
-    <label className="inline-flex items-start gap-2 text-sm">
-      <input type="checkbox" className="mt-0.5 h-4 w-4 rounded border-border accent-[var(--brand)]" {...p} />
+    <label className="inline-flex cursor-pointer items-start gap-2 text-sm">
+      <input type="checkbox" className="mt-0.5 h-4 w-4 cursor-pointer rounded border-border accent-[var(--brand)]" {...p} />
       <span>{label}</span>
     </label>
   );
 }
 
 /* ---------------- Layout primitives ---------------- */
-export function Card({ title, actions, children, className, bodyClassName }: { title?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string; bodyClassName?: string }) {
+export function IconTile({ icon: Icon, accent = "indigo", size = "md" }: { icon: LucideIcon; accent?: AccentName; size?: "sm" | "md" | "lg" }) {
+  const s = size === "sm" ? "h-8 w-8 rounded-lg" : size === "lg" ? "h-12 w-12 rounded-2xl" : "h-10 w-10 rounded-xl";
+  const i = size === "sm" ? "h-4 w-4" : size === "lg" ? "h-6 w-6" : "h-5 w-5";
+  return <span className={cn("inline-flex shrink-0 items-center justify-center", s, ACCENTS[accent].tile)}><Icon className={i} aria-hidden /></span>;
+}
+
+export function Card({ title, actions, children, className, bodyClassName, icon, accent }: { title?: React.ReactNode; actions?: React.ReactNode; children: React.ReactNode; className?: string; bodyClassName?: string; icon?: LucideIcon; accent?: AccentName }) {
   return (
-    <section className={cn("rounded-lg border border-border bg-surface", className)}>
+    <section className={cn("overflow-hidden rounded-2xl border border-border bg-surface shadow-card", className)}>
+      {accent && <div className={cn("h-1", ACCENTS[accent].bar)} />}
       {(title || actions) && (
-        <header className="flex items-center justify-between gap-2 border-b border-border px-4 py-2.5">
-          <h2 className="text-sm font-semibold">{title}</h2>
-          <div className="flex items-center gap-2">{actions}</div>
+        <header className="flex items-center justify-between gap-2 border-b border-border/70 px-5 py-3.5">
+          <h2 className="flex min-w-0 items-center gap-2.5 text-[15px] font-semibold">{icon && <IconTile icon={icon} accent={accent ?? "indigo"} size="sm" />}<span className="truncate">{title}</span></h2>
+          <div className="flex shrink-0 items-center gap-2">{actions}</div>
         </header>
       )}
-      <div className={cn("p-4", bodyClassName)}>{children}</div>
+      <div className={cn("p-5", bodyClassName)}>{children}</div>
     </section>
   );
 }
 
 export function PageHeader({ title, subtitle, crumbs, actions }: { title: React.ReactNode; subtitle?: React.ReactNode; crumbs?: { label: string; href?: string }[]; actions?: React.ReactNode }) {
+  const path = usePathname();
+  const section = sectionFor(path);
   return (
-    <div className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
-      <div className="min-w-0">
-        {crumbs && (
-          <nav aria-label="Breadcrumb" className="mb-1 flex flex-wrap items-center gap-1 text-xs text-muted">
-            {crumbs.map((c, i) => (
-              <span key={i} className="flex items-center gap-1">
-                {c.href ? <Link className="hover:text-text hover:underline" href={c.href}>{c.label}</Link> : <span>{c.label}</span>}
-                {i < crumbs.length - 1 && <ChevronRight className="h-3 w-3" aria-hidden />}
-              </span>
-            ))}
-          </nav>
+    <div className="animate-in mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+      <div className="flex min-w-0 items-start gap-3.5">
+        {section && (
+          <span className={cn("hidden h-12 w-12 shrink-0 items-center justify-center rounded-2xl sm:inline-flex", section.accent.tile)}><section.icon className="h-6 w-6" aria-hidden /></span>
         )}
-        <h1 className="truncate text-xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-0.5 text-sm text-muted">{subtitle}</p>}
+        <div className="min-w-0">
+          {crumbs && (
+            <nav aria-label="Breadcrumb" className="mb-0.5 flex flex-wrap items-center gap-1 text-xs text-muted">
+              {crumbs.map((c, i) => (
+                <span key={i} className="flex items-center gap-1">
+                  {c.href ? <Link className="hover:text-brand hover:underline" href={c.href}>{c.label}</Link> : <span>{c.label}</span>}
+                  {i < crumbs.length - 1 && <ChevronRight className="h-3 w-3" aria-hidden />}
+                </span>
+              ))}
+            </nav>
+          )}
+          <h1 className="truncate text-2xl font-bold tracking-tight">{title}</h1>
+          {subtitle && <div className="mt-1 text-sm text-muted">{subtitle}</div>}
+        </div>
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>
@@ -130,11 +132,11 @@ export function PageHeader({ title, subtitle, crumbs, actions }: { title: React.
 
 export function KV({ items, cols = 2 }: { items: [string, React.ReactNode][]; cols?: 1 | 2 | 3 }) {
   return (
-    <dl className={cn("grid gap-x-6 gap-y-2.5", cols === 1 ? "grid-cols-1" : cols === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3")}>
+    <dl className={cn("grid gap-x-6 gap-y-3.5", cols === 1 ? "grid-cols-1" : cols === 2 ? "grid-cols-1 sm:grid-cols-2" : "grid-cols-1 sm:grid-cols-3")}>
       {items.map(([k, v]) => (
         <div key={k} className="min-w-0">
-          <dt className="text-xs text-muted">{k}</dt>
-          <dd className="break-words text-sm">{v ?? "—"}</dd>
+          <dt className="text-[11px] font-medium uppercase tracking-wide text-muted">{k}</dt>
+          <dd className="mt-0.5 break-words text-sm">{v ?? "—"}</dd>
         </div>
       ))}
     </dl>
@@ -142,60 +144,80 @@ export function KV({ items, cols = 2 }: { items: [string, React.ReactNode][]; co
 }
 
 /* ---------------- Status ---------------- */
-const toneCls = {
+const toneCls: Record<Tone, string> = {
   success: "bg-success-bg text-success",
   warning: "bg-warning-bg text-warning",
   danger: "bg-danger-bg text-danger",
   info: "bg-info-bg text-info",
   neutral: "bg-neutral-bg text-muted",
   brand: "bg-brand-50 text-brand",
+  violet: "bg-violet-bg text-violet",
+  teal: "bg-teal-bg text-teal",
+};
+const dotCls: Record<Tone, string> = {
+  success: "bg-emerald-500", warning: "bg-amber-500", danger: "bg-rose-500", info: "bg-sky-500", neutral: "bg-slate-400", brand: "bg-indigo-500", violet: "bg-violet-500", teal: "bg-teal-500",
 };
 
-export function Badge({ tone = "neutral", children, className }: { tone?: keyof typeof toneCls; children: React.ReactNode; className?: string }) {
-  return <span className={cn("inline-flex items-center rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap", toneCls[tone], className)}>{children}</span>;
+export function Badge({ tone = "neutral", children, className, dot }: { tone?: Tone; children: React.ReactNode; className?: string; dot?: boolean }) {
+  return (
+    <span className={cn("inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium", toneCls[tone], className)}>
+      {dot && <span className={cn("h-1.5 w-1.5 rounded-full", dotCls[tone])} aria-hidden />}
+      {children}
+    </span>
+  );
 }
 
 export function StatusBadge({ status, label }: { status: string | null | undefined; label?: string }) {
-  return <Badge tone={statusTone(status)}>{label || humanize(status)}</Badge>;
+  return <Badge tone={statusTone(status)} dot>{label || humanize(status)}</Badge>;
 }
 
-export function Stat({ label, value, hint, tone, href }: { label: string; value: React.ReactNode; hint?: string; tone?: "danger" | "warning" | "success"; href?: string }) {
+export function Stat({ label, value, hint, tone, href, icon, accent = "indigo" }: { label: string; value: React.ReactNode; hint?: string; tone?: "danger" | "warning" | "success"; href?: string; icon?: LucideIcon; accent?: AccentName }) {
   const body = (
-    <div className={cn("rounded-lg border border-border bg-surface p-3.5", href && "transition-colors hover:border-ring")}>
-      <div className="text-xs text-muted">{label}</div>
-      <div className={cn("tabular mt-1 text-2xl font-semibold", tone === "danger" && "text-danger", tone === "warning" && "text-warning", tone === "success" && "text-success")}>{value ?? "—"}</div>
-      {hint && <div className="mt-0.5 text-xs text-muted">{hint}</div>}
+    <div className={cn("group relative h-full overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-card transition-all",
+      href && "hover:-translate-y-0.5 hover:border-ring/40 hover:shadow-pop")}>
+      <div className={cn("pointer-events-none absolute inset-0 bg-gradient-to-br to-transparent opacity-80", ACCENTS[accent].soft)} aria-hidden />
+      <div className="relative flex items-start justify-between gap-2">
+        <div className="min-w-0">
+          <div className="text-xs font-medium text-muted">{label}</div>
+          <div className={cn("tabular mt-1.5 text-[26px] font-bold leading-tight", tone === "danger" && "text-danger", tone === "warning" && "text-warning", tone === "success" && "text-success")}>{value ?? "—"}</div>
+          {hint && <div className="mt-1 text-xs text-muted">{hint}</div>}
+        </div>
+        {icon && <IconTile icon={icon} accent={accent} />}
+      </div>
+      {href && <ChevronRight className="absolute bottom-3 right-3 h-4 w-4 text-muted opacity-0 transition-opacity group-hover:opacity-100" aria-hidden />}
     </div>
   );
-  return href ? <Link href={href}>{body}</Link> : body;
+  return href ? <Link href={href} className="block h-full">{body}</Link> : body;
 }
 
 /* ---------------- Feedback ---------------- */
 export function Spinner({ label = "Loading" }: { label?: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-2 py-10 text-sm text-muted">
-      <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> {label}…
+    <div role="status" className="flex items-center justify-center gap-2 py-12 text-sm text-muted">
+      <Loader2 className="h-5 w-5 animate-spin text-brand" aria-hidden /> {label}…
     </div>
   );
 }
 
-export function EmptyState({ title, children, action }: { title: string; children?: React.ReactNode; action?: React.ReactNode }) {
+export function EmptyState({ title, children, action, icon: Icon = Inbox }: { title: string; children?: React.ReactNode; action?: React.ReactNode; icon?: LucideIcon }) {
   return (
-    <div className="flex flex-col items-center gap-2 px-4 py-10 text-center">
-      <p className="text-sm font-medium">{title}</p>
-      {children && <p className="max-w-md text-sm text-muted">{children}</p>}
-      {action}
+    <div className="flex flex-col items-center gap-2 px-4 py-12 text-center">
+      <span className="mb-1 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-brand-50 text-brand"><Icon className="h-7 w-7" aria-hidden /></span>
+      <p className="text-sm font-semibold">{title}</p>
+      {children && <div className="max-w-md text-sm text-muted">{children}</div>}
+      {action && <div className="mt-2">{action}</div>}
     </div>
   );
 }
 
 export function Alert({ tone = "info", title, children }: { tone?: "info" | "warning" | "danger" | "success"; title?: string; children?: React.ReactNode }) {
   const Icon = tone === "success" ? CheckCircle2 : tone === "info" ? Info : AlertCircle;
+  const border = { info: "border-sky-300/60", warning: "border-amber-300/70", danger: "border-rose-300/70", success: "border-emerald-300/70" }[tone];
   return (
-    <div role={tone === "danger" ? "alert" : "status"} className={cn("flex gap-2 rounded-md px-3 py-2.5 text-sm", toneCls[tone])}>
+    <div role={tone === "danger" ? "alert" : "status"} className={cn("flex gap-2.5 rounded-xl border px-4 py-3 text-sm", toneCls[tone], border)}>
       <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-      <div>
-        {title && <p className="font-medium">{title}</p>}
+      <div className="min-w-0">
+        {title && <p className="font-semibold">{title}</p>}
         {children && <div className={cn(title && "mt-0.5", "text-text/90")}>{children}</div>}
       </div>
     </div>
@@ -223,15 +245,17 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
   return (
     <ToastCtx.Provider value={push}>
       {children}
-      <div aria-live="polite" className="fixed bottom-4 right-4 z-50 flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2">
-        {items.map((t) => (
-          <div key={t.id} className={cn("flex items-start justify-between gap-3 rounded-md border border-border px-3 py-2.5 text-sm shadow-lg", toneCls[t.tone])}>
-            <span>{t.text}</span>
-            <button aria-label="Dismiss" onClick={() => setItems((x) => x.filter((y) => y.id !== t.id))}>
-              <X className="h-4 w-4" />
-            </button>
-          </div>
-        ))}
+      <div aria-live="polite" className="fixed bottom-20 right-4 z-50 flex w-[min(380px,calc(100vw-2rem))] flex-col gap-2 md:bottom-4">
+        {items.map((t) => {
+          const Icon = t.tone === "success" ? CheckCircle2 : t.tone === "danger" ? AlertCircle : Info;
+          return (
+            <div key={t.id} className="animate-in flex items-start gap-3 rounded-xl border border-border bg-surface px-4 py-3 text-sm shadow-pop">
+              <span className={cn("mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full", toneCls[t.tone])}><Icon className="h-4 w-4" aria-hidden /></span>
+              <span className="flex-1">{t.text}</span>
+              <button aria-label="Dismiss" className="text-muted hover:text-text" onClick={() => setItems((x) => x.filter((y) => y.id !== t.id))}><X className="h-4 w-4" /></button>
+            </div>
+          );
+        })}
       </div>
     </ToastCtx.Provider>
   );
@@ -247,15 +271,15 @@ export function Dialog({ open, onClose, title, children, footer, wide }: { open:
     if (!open && d.open) d.close();
   }, [open]);
   return (
-    <dialog ref={ref} onClose={onClose} aria-labelledby="dlg-title" className={cn("m-auto w-[calc(100vw-2rem)] rounded-lg border border-border bg-surface p-0 text-text shadow-xl", wide ? "max-w-3xl" : "max-w-lg")}>
+    <dialog ref={ref} onClose={onClose} aria-labelledby="dlg-title" className={cn("m-auto w-[calc(100vw-2rem)] overflow-hidden rounded-2xl border border-border bg-surface p-0 text-text shadow-pop", wide ? "max-w-3xl" : "max-w-lg")}>
       {open && (
         <div className="flex max-h-[85vh] flex-col">
-          <div className="flex items-center justify-between border-b border-border px-4 py-3">
+          <div className="flex items-center justify-between border-b border-border px-5 py-4">
             <h2 id="dlg-title" className="text-base font-semibold">{title}</h2>
-            <button aria-label="Close dialog" onClick={onClose} className="rounded p-1 hover:bg-surface-2"><X className="h-4 w-4" /></button>
+            <button aria-label="Close dialog" onClick={onClose} className="rounded-lg p-1.5 text-muted hover:bg-brand-50 hover:text-text"><X className="h-4 w-4" /></button>
           </div>
-          <div className="overflow-y-auto px-4 py-4">{children}</div>
-          {footer && <div className="flex justify-end gap-2 border-t border-border px-4 py-3">{footer}</div>}
+          <div className="overflow-y-auto px-5 py-5">{children}</div>
+          {footer && <div className="flex justify-end gap-2 border-t border-border bg-surface-2 px-5 py-3.5">{footer}</div>}
         </div>
       )}
     </dialog>
@@ -274,10 +298,11 @@ export function ConfirmDialog({ open, onClose, onConfirm, title, message, confir
 /* ---------------- Tabs ---------------- */
 export function Tabs({ tabs, value, onChange }: { tabs: { id: string; label: React.ReactNode; hidden?: boolean }[]; value: string; onChange: (id: string) => void }) {
   return (
-    <div role="tablist" className="mb-4 flex gap-1 overflow-x-auto border-b border-border">
+    <div role="tablist" className="mb-5 flex w-full gap-1 overflow-x-auto rounded-xl border border-border bg-surface p-1 shadow-card sm:w-fit">
       {tabs.filter((t) => !t.hidden).map((t) => (
         <button key={t.id} role="tab" aria-selected={value === t.id} onClick={() => onChange(t.id)}
-          className={cn("-mb-px whitespace-nowrap border-b-2 px-3 py-2 text-sm", value === t.id ? "border-brand font-medium text-brand" : "border-transparent text-muted hover:text-text")}>
+          className={cn("whitespace-nowrap rounded-lg px-3.5 py-1.5 text-sm transition-colors",
+            value === t.id ? "bg-brand font-medium text-white shadow-sm dark:text-[#0b1020]" : "text-muted hover:bg-brand-50 hover:text-text")}>
           {t.label}
         </button>
       ))}

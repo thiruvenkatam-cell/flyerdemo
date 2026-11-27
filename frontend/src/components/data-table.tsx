@@ -32,17 +32,17 @@ export function DataTable<T extends { id?: string | number }>({
   const pages = data ? Math.max(1, Math.ceil(data.total / data.page_size)) : 1;
 
   return (
-    <div className="rounded-lg border border-border bg-surface">
+    <div className="animate-in overflow-hidden rounded-2xl border border-border bg-surface shadow-card">
       {(search || filters.length > 0) && (
-        <div className="flex flex-col gap-2 border-b border-border p-3 sm:flex-row sm:items-center">
+        <div className="flex flex-col gap-2 border-b border-border bg-surface-2/60 p-3 sm:flex-row sm:items-center">
           {search && (
             <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-2.5 top-2.5 h-4 w-4 text-muted" aria-hidden />
-              <Input aria-label="Search" placeholder={searchPlaceholder} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="pl-8" />
+              <Search className="pointer-events-none absolute left-3 top-3 h-4 w-4 text-muted" aria-hidden />
+              <Input aria-label="Search" placeholder={searchPlaceholder} value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} className="rounded-full pl-9" />
             </div>
           )}
           {filters.map((f) => (
-            <Select key={f.name} aria-label={f.label} value={filterVals[f.name] || ""} className="sm:w-48"
+            <Select key={f.name} aria-label={f.label} value={filterVals[f.name] || ""} className="rounded-full sm:w-52"
               onChange={(e) => { setFilterVals((v) => ({ ...v, [f.name]: e.target.value })); setPage(1); }}>
               <option value="">{f.label}: all</option>
               {f.options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
@@ -51,17 +51,17 @@ export function DataTable<T extends { id?: string | number }>({
         </div>
       )}
       {error ? <div className="p-3"><ErrorBox error={error} /></div> : loading && !data ? <Spinner /> : data && data.items.length === 0 ? (
-        <EmptyState title={emptyTitle}>{emptyText}</EmptyState>
+        <EmptyState title={emptyTitle}>{emptyText ?? "Try a different search or filter."}</EmptyState>
       ) : data ? (
         <div className={cn("overflow-x-auto", loading && "opacity-60")}>
           <table className="w-full text-sm">
             <thead>
-              <tr className="border-b border-border bg-surface-2 text-left text-xs text-muted">
+              <tr className="border-b border-border text-left text-[11px] uppercase tracking-wide text-muted">
                 {columns.map((c) => (
-                  <th key={c.key} scope="col" className={cn("px-3 py-2 font-medium", c.mobileHidden && "hidden md:table-cell", c.className)}
+                  <th key={c.key} scope="col" className={cn("px-4 py-3 font-semibold", c.mobileHidden && "hidden md:table-cell", c.className)}
                     aria-sort={c.sort && sort?.replace("-", "") === c.sort ? (sort.startsWith("-") ? "descending" : "ascending") : undefined}>
                     {c.sort ? (
-                      <button className="inline-flex items-center gap-1 hover:text-text" onClick={() => setSort(sort === c.sort ? `-${c.sort}` : c.sort)}>
+                      <button className="inline-flex items-center gap-1 uppercase hover:text-brand" onClick={() => setSort(sort === c.sort ? `-${c.sort}` : c.sort)}>
                         {c.header}
                         {sort === c.sort ? <ArrowUp className="h-3 w-3" /> : sort === `-${c.sort}` ? <ArrowDown className="h-3 w-3" /> : null}
                       </button>
@@ -75,9 +75,9 @@ export function DataTable<T extends { id?: string | number }>({
                 <tr key={String(row.id ?? i)} tabIndex={rowHref ? 0 : undefined}
                   onClick={rowHref ? () => router.push(rowHref(row)) : undefined}
                   onKeyDown={rowHref ? (e) => { if (e.key === "Enter") router.push(rowHref(row)); } : undefined}
-                  className={cn("border-b border-border last:border-0", rowHref && "cursor-pointer hover:bg-surface-2 focus:bg-surface-2")}>
+                  className={cn("border-b border-border/70 transition-colors last:border-0 even:bg-surface-2/40", rowHref && "cursor-pointer hover:bg-brand-50 focus:bg-brand-50")}>
                   {columns.map((c) => (
-                    <td key={c.key} className={cn("px-3 py-2 align-top", c.mobileHidden && "hidden md:table-cell", c.className)}>{c.render(row)}</td>
+                    <td key={c.key} className={cn("px-4 py-3 align-middle", c.mobileHidden && "hidden md:table-cell", c.className)}>{c.render(row)}</td>
                   ))}
                 </tr>
               ))}
@@ -86,12 +86,12 @@ export function DataTable<T extends { id?: string | number }>({
         </div>
       ) : null}
       {data && data.total > 0 && (
-        <div className="flex items-center justify-between border-t border-border px-3 py-2 text-xs text-muted">
+        <div className="flex items-center justify-between border-t border-border bg-surface-2/60 px-4 py-2.5 text-xs text-muted">
           <span className="tabular">{(page - 1) * data.page_size + 1}–{Math.min(page * data.page_size, data.total)} of {data.total}</span>
-          <div className="flex items-center gap-1">
-            <button aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded p-1 hover:bg-surface-2 disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button>
-            <span className="tabular">Page {page} / {pages}</span>
-            <button aria-label="Next page" disabled={page >= pages} onClick={() => setPage(page + 1)} className="rounded p-1 hover:bg-surface-2 disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>
+          <div className="flex items-center gap-1.5">
+            <button aria-label="Previous page" disabled={page <= 1} onClick={() => setPage(page - 1)} className="rounded-lg border border-border bg-surface p-1.5 hover:bg-brand-50 disabled:opacity-40"><ChevronLeft className="h-4 w-4" /></button>
+            <span className="tabular px-2">Page {page} of {pages}</span>
+            <button aria-label="Next page" disabled={page >= pages} onClick={() => setPage(page + 1)} className="rounded-lg border border-border bg-surface p-1.5 hover:bg-brand-50 disabled:opacity-40"><ChevronRight className="h-4 w-4" /></button>
           </div>
         </div>
       )}

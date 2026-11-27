@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { use, useState } from "react";
 import { DocumentsPanel } from "@/components/documents-panel";
+import { ShipmentProgress } from "@/components/shipment-progress";
 import { apiErrors } from "@/components/form-helpers";
 import { CurrencySelect, UserSelect } from "@/components/pickers";
 import { Alert, Badge, Button, Card, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorBox, Field, Input, KV, PageHeader, Select, Spinner, StatusBadge, Tabs, Textarea, useToast } from "@/components/ui";
@@ -56,6 +57,7 @@ export default function ShipmentDetail({ params }: { params: Promise<{ id: strin
           {s.closed_at ? <Badge tone="neutral">Closed {date(s.closed_at)}</Badge> : s.is_terminal && can("shipments.manage") && <Button variant="secondary" onClick={() => setCloseOpen(true)}>Close shipment</Button>}
           <Link className="text-sm text-brand hover:underline" href={`/app/bookings/${s.booking_id}`}>Booking</Link>
         </>} />
+      <div className="animate-in mb-5 rounded-2xl border border-border bg-surface px-4 py-5 shadow-card sm:px-8"><ShipmentProgress code={s.current_status} /></div>
       {err && <div className="mb-4"><Alert tone="danger">{err}</Alert></div>}
       {openEx.length > 0 && <div className="mb-4"><Alert tone="warning" title={`${openEx.length} open exception(s)`}>{openEx.map((e) => humanize(e.kind)).join(", ")} — <Link className="underline" href="/app/exceptions">open queue</Link></Alert></div>}
       <Tabs value={tab} onChange={setTab} tabs={[

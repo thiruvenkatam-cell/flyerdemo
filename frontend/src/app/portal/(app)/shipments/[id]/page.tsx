@@ -4,13 +4,14 @@ import { Download, Upload } from "lucide-react";
 import Link from "next/link";
 import { use, useState } from "react";
 import { apiErrors } from "@/components/form-helpers";
+import { ShipmentProgress } from "@/components/shipment-progress";
 import { Alert, Card, EmptyState, ErrorBox, KV, PageHeader, Spinner, StatusBadge, useToast } from "@/components/ui";
 import { api, downloadUrl } from "@/lib/api";
 import { date, dateTime, humanize, money } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 
 type Party = { name: string; company?: string | null; phone?: string | null; address: { line1: string; city: string; postal_code?: string | null; country_code: string } };
-type S = { id: string; reference: string; tracking_number: string; status: string; status_category: string; origin: string; destination: string; package_count: number; estimated_delivery_from: string | null;
+type S = { id: string; reference: string; tracking_number: string; status: string; status_category: string; status_code: string; origin: string; destination: string; package_count: number; estimated_delivery_from: string | null;
   estimated_delivery_to: string | null; delivered_at: string | null; sender: Party; consignee: Party; contents_description: string; declared_value: string; declared_currency: string; actual_weight_kg: string; service: string;
   shipping_term: { code: string; name: string; wording: string } | null; events: { time: string; status: string | null; message: string | null; location: string | null }[];
   customs: { status: string; estimated_duties: string | null; estimated_taxes: string | null; estimate_currency: string | null; estimate_note: string | null; assessed_duties: string | null; assessed_taxes: string | null; assessed_currency: string | null } | null;
@@ -40,6 +41,7 @@ export default function PortalShipment({ params }: { params: Promise<{ id: strin
     <>
       <PageHeader title={s.reference} subtitle={<>Tracking <b className="tabular">{s.tracking_number}</b> · {s.origin} → {s.destination}</>} crumbs={[{ label: "Shipments", href: "/portal" }, { label: s.reference }]}
         actions={<><StatusBadge status={s.delivered_at ? "delivered" : s.status_category} label={s.status} /><Link className="text-sm text-brand hover:underline" href={`/portal/support?shipment=${s.id}`}>Get help</Link></>} />
+      <div className="animate-in mb-5 rounded-2xl border border-border bg-surface px-4 py-5 shadow-card sm:px-8"><ShipmentProgress code={s.status_code} category={s.status_category} /></div>
       {err && <div className="mb-4"><Alert tone="danger">{err}</Alert></div>}
       {s.document_requests.length > 0 && (
         <div className="mb-4"><Card title="Documents we need from you" className="border-warning">

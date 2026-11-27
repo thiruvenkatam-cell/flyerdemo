@@ -1,5 +1,8 @@
 "use client";
 
+import {
+  Activity, Boxes, Globe2, PieChart as PieChartIcon, AlarmClock, BadgeCheck, ClipboardCheck, Clock, Coins, FileText, FileWarning, Hourglass, Inbox, LifeBuoy, PackageCheck, PackageOpen, PackageX, PhoneCall, Plane, ReceiptText, Scale, Send, ShieldAlert, ShieldCheck, ShieldQuestion, Sparkles, ThumbsUp, Timer, TrendingUp, Truck, UserX, Wallet,
+} from "lucide-react";
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
@@ -9,7 +12,7 @@ import { useStaff } from "@/lib/auth";
 import { dateTime, humanize, moneyMap, todayISO } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 
-const PALETTE = ["#2b3b87", "#4f6bd8", "#0f9488", "#d97706", "#be123c", "#7c3aed", "#0369a1", "#65a30d", "#a16207", "#475569"];
+const PALETTE = ["#4f46e5", "#0ea5e9", "#14b8a6", "#f59e0b", "#f43f5e", "#8b5cf6", "#10b981", "#ec4899", "#f97316", "#64748b"];
 
 type Mgmt = {
   bookings_confirmed: number; in_transit: number; awaiting_pickup: number; customs_hold: number; stale_tracking: number; approaching_eta: number;
@@ -31,27 +34,27 @@ function Management({ from, to }: { from: string; to: string }) {
   return (
     <div className="grid gap-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <Stat label="Bookings confirmed" value={data.bookings_confirmed} hint="in period" href="/app/bookings" />
-        <Stat label="In transit" value={data.in_transit} hint="now" href="/app/shipments" />
-        <Stat label="Awaiting pickup" value={data.awaiting_pickup} hint="now" href="/app/pickups" />
-        <Stat label="Customs holds" value={data.customs_hold} tone={data.customs_hold ? "danger" : undefined} href="/app/customs" />
-        <Stat label="Delivered" value={data.delivered} hint="in period" tone="success" />
-        <Stat label="Stale tracking" value={data.stale_tracking} tone={data.stale_tracking ? "warning" : undefined} href="/app/exceptions" />
-        <Stat label="ETA within warning window" value={data.approaching_eta} />
-        <Stat label="ETA exceeded" value={data.eta_exceeded} tone={data.eta_exceeded ? "danger" : undefined} href="/app/shipments?overdue=1" />
-        <Stat label="Open claims" value={data.open_claims} href="/app/claims" />
-        <Stat label="Open tickets" value={data.open_tickets} href="/app/tickets" />
+        <Stat icon={ClipboardCheck} accent="blue" label="Bookings confirmed" value={data.bookings_confirmed} hint="in period" href="/app/bookings" />
+        <Stat icon={Plane} accent="sky" label="In transit" value={data.in_transit} hint="now" href="/app/shipments" />
+        <Stat icon={Truck} accent="violet" label="Awaiting pickup" value={data.awaiting_pickup} hint="now" href="/app/pickups" />
+        <Stat icon={FileWarning} accent="amber" label="Customs holds" value={data.customs_hold} tone={data.customs_hold ? "danger" : undefined} href="/app/customs" />
+        <Stat icon={PackageCheck} accent="emerald" label="Delivered" value={data.delivered} hint="in period" tone="success" />
+        <Stat icon={Clock} accent="orange" label="Stale tracking" value={data.stale_tracking} tone={data.stale_tracking ? "warning" : undefined} href="/app/exceptions" />
+        <Stat icon={Timer} accent="yellow" label="ETA within warning window" value={data.approaching_eta} />
+        <Stat icon={AlarmClock} accent="rose" label="ETA exceeded" value={data.eta_exceeded} tone={data.eta_exceeded ? "danger" : undefined} href="/app/shipments?overdue=1" />
+        <Stat icon={ShieldAlert} accent="red" label="Open claims" value={data.open_claims} href="/app/claims" />
+        <Stat icon={LifeBuoy} accent="pink" label="Open tickets" value={data.open_tickets} href="/app/tickets" />
       </div>
       {data.invoiced_revenue && (
         <div className="grid gap-3 md:grid-cols-4">
-          <Stat label="Invoiced revenue" value={<span className="text-lg">{moneyMap(data.invoiced_revenue)}</span>} hint="Issued invoices dated in period (not cash)" />
-          <Stat label="Payments collected" value={<span className="text-lg">{moneyMap(data.collected_payments)}</span>} hint="Payments received in period" />
-          <Stat label="Outstanding receivables" value={<span className="text-lg">{moneyMap(data.receivables?.outstanding)}</span>} hint={`${data.receivables?.overdue_count ?? 0} overdue invoices`} />
-          {data.recorded_costs && <Stat label="Recorded direct costs" value={<span className="text-lg">{moneyMap(data.recorded_costs)}</span>} hint="Costs incurred in period" />}
+          <Stat icon={ReceiptText} accent="indigo" label="Invoiced revenue" value={<span className="text-lg">{moneyMap(data.invoiced_revenue)}</span>} hint="Issued invoices dated in period (not cash)" />
+          <Stat icon={Wallet} accent="emerald" label="Payments collected" value={<span className="text-lg">{moneyMap(data.collected_payments)}</span>} hint="Payments received in period" />
+          <Stat icon={Hourglass} accent="amber" label="Outstanding receivables" value={<span className="text-lg">{moneyMap(data.receivables?.outstanding)}</span>} hint={`${data.receivables?.overdue_count ?? 0} overdue invoices`} />
+          {data.recorded_costs && <Stat icon={Coins} accent="slate" label="Recorded direct costs" value={<span className="text-lg">{moneyMap(data.recorded_costs)}</span>} hint="Costs incurred in period" />}
         </div>
       )}
       {data.contribution_margin && (
-        <Card title="Contribution margin">
+        <Card icon={TrendingUp} accent="emerald" title="Contribution margin">
           <p className="tabular text-lg font-semibold">{moneyMap(data.contribution_margin.by_currency)}</p>
           <p className="mt-1 text-xs text-muted">{data.contribution_margin.definition} Included {data.contribution_margin.shipments_included} shipments;
             excluded {data.contribution_margin.excluded_missing_cost} missing carrier cost, {data.contribution_margin.excluded_missing_revenue} not yet invoiced,
@@ -59,7 +62,7 @@ function Management({ from, to }: { from: string; to: string }) {
         </Card>
       )}
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Shipment status (open shipments)">
+        <Card icon={PieChartIcon} accent="indigo" title="Shipment status (open shipments)">
           {data.status_distribution.length === 0 ? <EmptyState title="No open shipments" /> : (
             <div className="h-64">
               <ResponsiveContainer>
@@ -76,7 +79,7 @@ function Management({ from, to }: { from: string; to: string }) {
             {data.status_distribution.map((s, i) => <li key={s.status} className="flex items-center gap-1.5"><span className="h-2.5 w-2.5 rounded-sm" style={{ background: PALETTE[i % PALETTE.length] }} />{s.label}: <b className="tabular">{s.count}</b></li>)}
           </ul>
         </Card>
-        <Card title="Volume by destination (period)">
+        <Card icon={Globe2} accent="sky" title="Volume by destination (period)">
           {data.volume_by_destination.length === 0 ? <EmptyState title="No shipments in this period" /> : (
             <div className="h-72">
               <ResponsiveContainer>
@@ -85,7 +88,7 @@ function Management({ from, to }: { from: string; to: string }) {
                   <XAxis type="number" allowDecimals={false} stroke="var(--muted)" fontSize={12} />
                   <YAxis type="category" dataKey="name" width={130} stroke="var(--muted)" fontSize={12} />
                   <Tooltip />
-                  <Bar dataKey="count" fill="var(--brand)" radius={[0, 4, 4, 0]} />
+                  <Bar dataKey="count" radius={[0, 8, 8, 0]}>{data.volume_by_destination.map((_, i) => <Cell key={i} fill={PALETTE[i % PALETTE.length]} />)}</Bar>
                 </BarChart>
               </ResponsiveContainer>
             </div>
@@ -93,7 +96,7 @@ function Management({ from, to }: { from: string; to: string }) {
         </Card>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">
-        <Card title="Carrier performance (deliveries in period)" bodyClassName="p-0">
+        <Card icon={Boxes} accent="cyan" title="Carrier performance (deliveries in period)" bodyClassName="p-0">
           {data.carrier_performance.length === 0 ? <EmptyState title="No deliveries with a carrier in this period" /> : (
             <table className="w-full text-sm"><thead><tr className="bg-surface-2 text-left text-xs text-muted"><th className="px-3 py-2">Carrier</th><th className="px-3 py-2">Delivered</th><th className="px-3 py-2">On time</th><th className="px-3 py-2">Exceptions</th></tr></thead>
               <tbody>{data.carrier_performance.map((c) => <tr key={c.carrier} className="border-t border-border"><td className="px-3 py-2">{c.carrier}</td><td className="tabular px-3 py-2">{c.delivered}</td>
@@ -101,7 +104,7 @@ function Management({ from, to }: { from: string; to: string }) {
           )}
           <p className="px-3 py-2 text-xs text-muted">On time = delivered on or before the latest estimated delivery date.</p>
         </Card>
-        <Card title="Recent activity" bodyClassName="p-0">
+        <Card icon={Activity} accent="violet" title="Recent activity" bodyClassName="p-0">
           {!data.recent_activity ? <p className="p-4 text-sm text-muted">Activity feed requires audit access.</p> : (
             <ul className="divide-y divide-border">{data.recent_activity.map((a, i) => (
               <li key={i} className="px-3 py-2 text-sm"><p className="truncate">{a.summary || humanize(a.action)}</p><p className="text-xs text-muted">{a.actor} · {dateTime(a.at)}</p></li>
@@ -124,17 +127,17 @@ function Operations() {
   return (
     <div className="grid gap-4">
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="Awaiting dispatch" value={data.awaiting_dispatch} href="/app/shipments" />
-        <Stat label="Requiring documents" value={data.requiring_documents} tone={data.requiring_documents ? "warning" : undefined} href="/app/customs" />
-        <Stat label="Customs holds" value={data.customs_holds} tone={data.customs_holds ? "danger" : undefined} href="/app/customs" />
-        <Stat label="No recent tracking" value={data.stale_tracking} tone={data.stale_tracking ? "warning" : undefined} href="/app/exceptions" />
-        <Stat label="Failed deliveries" value={data.failed_deliveries} tone={data.failed_deliveries ? "danger" : undefined} href="/app/exceptions" />
-        <Stat label="ETA approaching" value={data.approaching_eta} />
-        <Stat label="ETA exceeded" value={data.eta_exceeded} tone={data.eta_exceeded ? "danger" : undefined} />
-        <Stat label="Booking requests (portal)" value={data.pending_booking_requests} href="/app/bookings" />
-        <Stat label="Unassigned pickups" value={data.unassigned_pickups} tone={data.unassigned_pickups ? "warning" : undefined} href="/app/pickups" />
-        <Stat label="Unassigned exceptions" value={data.unassigned_exceptions} href="/app/exceptions" />
-        <Stat label="Assigned exceptions" value={data.assigned_exceptions} />
+        <Stat icon={PackageOpen} accent="blue" label="Awaiting dispatch" value={data.awaiting_dispatch} href="/app/shipments" />
+        <Stat icon={FileText} accent="amber" label="Requiring documents" value={data.requiring_documents} tone={data.requiring_documents ? "warning" : undefined} href="/app/customs" />
+        <Stat icon={FileWarning} accent="amber" label="Customs holds" value={data.customs_holds} tone={data.customs_holds ? "danger" : undefined} href="/app/customs" />
+        <Stat icon={Clock} accent="orange" label="No recent tracking" value={data.stale_tracking} tone={data.stale_tracking ? "warning" : undefined} href="/app/exceptions" />
+        <Stat icon={PackageX} accent="rose" label="Failed deliveries" value={data.failed_deliveries} tone={data.failed_deliveries ? "danger" : undefined} href="/app/exceptions" />
+        <Stat icon={Timer} accent="yellow" label="ETA approaching" value={data.approaching_eta} />
+        <Stat icon={AlarmClock} accent="rose" label="ETA exceeded" value={data.eta_exceeded} tone={data.eta_exceeded ? "danger" : undefined} />
+        <Stat icon={Inbox} accent="violet" label="Booking requests (portal)" value={data.pending_booking_requests} href="/app/bookings" />
+        <Stat icon={UserX} accent="orange" label="Unassigned pickups" value={data.unassigned_pickups} tone={data.unassigned_pickups ? "warning" : undefined} href="/app/pickups" />
+        <Stat icon={ShieldQuestion} accent="rose" label="Unassigned exceptions" value={data.unassigned_exceptions} href="/app/exceptions" />
+        <Stat icon={ShieldCheck} accent="teal" label="Assigned exceptions" value={data.assigned_exceptions} />
       </div>
       <Card title={`Today's pickups (${data.todays_pickups.length})`} bodyClassName="p-0" actions={<Link className="text-sm text-brand hover:underline" href="/app/pickups">Schedule</Link>}>
         {data.todays_pickups.length === 0 ? <EmptyState title="No pickups scheduled today" /> : (
@@ -161,12 +164,12 @@ function SalesDash({ from, to }: { from: string; to: string }) {
     <div className="grid gap-4">
       <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={mine} onChange={(e) => setMine(e.target.checked)} /> Only my enquiries and quotations</label>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <Stat label="New enquiries" value={data.new_enquiries} href="/app/leads" />
-        <Stat label="Follow-ups due" value={data.follow_ups_due} tone={data.follow_ups_due ? "warning" : undefined} href="/app/leads?follow_up_due=1" />
-        <Stat label="Quotes awaiting approval" value={data.quotes_pending_approval} href="/app/quotations" />
-        <Stat label="Quotes awaiting customer" value={data.quotes_awaiting_response} href="/app/quotations" />
-        <Stat label="Accepted quotations" value={data.quotes_accepted} tone="success" />
-        <Stat label="Conversion rate" value={data.conversion_rate === null ? "—" : `${data.conversion_rate}%`} hint={`${data.quotes_decided} decided quotes`} />
+        <Stat icon={Sparkles} accent="violet" label="New enquiries" value={data.new_enquiries} href="/app/leads" />
+        <Stat icon={PhoneCall} accent="orange" label="Follow-ups due" value={data.follow_ups_due} tone={data.follow_ups_due ? "warning" : undefined} href="/app/leads?follow_up_due=1" />
+        <Stat icon={BadgeCheck} accent="amber" label="Quotes awaiting approval" value={data.quotes_pending_approval} href="/app/quotations" />
+        <Stat icon={Send} accent="sky" label="Quotes awaiting customer" value={data.quotes_awaiting_response} href="/app/quotations" />
+        <Stat icon={ThumbsUp} accent="emerald" label="Accepted quotations" value={data.quotes_accepted} tone="success" />
+        <Stat icon={TrendingUp} accent="fuchsia" label="Conversion rate" value={data.conversion_rate === null ? "—" : `${data.conversion_rate}%`} hint={`${data.quotes_decided} decided quotes`} />
       </div>
       <p className="text-xs text-muted">{data.conversion_definition}</p>
       <Card title="Most active customers (shipments in period)" bodyClassName="p-0">
@@ -188,11 +191,11 @@ function FinanceDash({ from, to }: { from: string; to: string }) {
   return (
     <div className="grid gap-4">
       <div className="grid gap-3 md:grid-cols-3">
-        <Stat label="Outstanding receivables" value={<span className="text-lg">{moneyMap(data.receivables.outstanding)}</span>} href="/app/invoices" />
-        <Stat label="Overdue" value={<span className="text-lg">{moneyMap(data.receivables.overdue)}</span>} hint={`${data.receivables.overdue_count} invoices`} tone={data.receivables.overdue_count ? "danger" : undefined} href="/app/invoices?overdue=1" />
-        <Stat label="Payments received (period)" value={<span className="text-lg">{moneyMap(data.payments_received)}</span>} />
-        <Stat label="Unreconciled payments" value={data.unreconciled_payments} tone={data.unreconciled_payments ? "warning" : undefined} href="/app/invoices?tab=payments" />
-        <Stat label="Completed shipments missing carrier cost" value={data.shipments_missing_carrier_cost} tone={data.shipments_missing_carrier_cost ? "warning" : undefined} />
+        <Stat icon={Hourglass} accent="amber" label="Outstanding receivables" value={<span className="text-lg">{moneyMap(data.receivables.outstanding)}</span>} href="/app/invoices" />
+        <Stat icon={AlarmClock} accent="rose" label="Overdue" value={<span className="text-lg">{moneyMap(data.receivables.overdue)}</span>} hint={`${data.receivables.overdue_count} invoices`} tone={data.receivables.overdue_count ? "danger" : undefined} href="/app/invoices?overdue=1" />
+        <Stat icon={Wallet} accent="emerald" label="Payments received (period)" value={<span className="text-lg">{moneyMap(data.payments_received)}</span>} />
+        <Stat icon={Scale} accent="amber" label="Unreconciled payments" value={data.unreconciled_payments} tone={data.unreconciled_payments ? "warning" : undefined} href="/app/invoices?tab=payments" />
+        <Stat icon={Coins} accent="orange" label="Completed shipments missing carrier cost" value={data.shipments_missing_carrier_cost} tone={data.shipments_missing_carrier_cost ? "warning" : undefined} />
       </div>
       <Card title="Invoices by status" bodyClassName="p-0">
         {data.invoices_by_status.length === 0 ? <EmptyState title="No invoices yet" /> : (
@@ -223,15 +226,28 @@ export default function Overview() {
       <EmptyState title="No dashboard for your role">{can("tasks.field") ? <Link className="text-brand underline" href="/app/tasks">Open my tasks</Link> : "Use the menu to open your work area."}</EmptyState>
     </>
   );
+  const hour = new Date().getHours();
+  const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   return (
     <>
-      <PageHeader title="Overview" subtitle="Live figures from the operational database"
-        actions={tab !== "operations" && (
-          <div className="flex items-end gap-2">
-            <Field label="From"><Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} /></Field>
-            <Field label="To"><Input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} /></Field>
+      <section className="brand-gradient animate-in relative mb-6 overflow-hidden rounded-3xl p-6 text-white shadow-pop sm:p-8">
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-400/25 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -bottom-20 right-40 h-56 w-56 rounded-full bg-fuchsia-400/20 blur-3xl" aria-hidden />
+        <Plane className="pointer-events-none absolute right-8 top-6 h-24 w-24 -rotate-12 text-white/10" aria-hidden />
+        <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <p className="text-sm text-white/70">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
+            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{greeting}, {user?.full_name.split(" ")[0]} 👋</h1>
+            <p className="mt-1 text-sm text-white/75">Here is what is happening across Flyer Worldwide Express. Every figure is live from the database.</p>
           </div>
-        )} />
+          {tab !== "operations" && (
+            <div className="flex items-end gap-2 rounded-2xl bg-white/10 p-2 backdrop-blur [&_label]:text-white/80">
+              <Field label="From"><Input type="date" value={from} max={to} onChange={(e) => setFrom(e.target.value)} className="h-9 border-white/20 bg-white/95 text-slate-900" /></Field>
+              <Field label="To"><Input type="date" value={to} min={from} onChange={(e) => setTo(e.target.value)} className="h-9 border-white/20 bg-white/95 text-slate-900" /></Field>
+            </div>
+          )}
+        </div>
+      </section>
       <Tabs tabs={tabs} value={tab} onChange={setTab} />
       {tab === "management" && <Management from={from} to={to} />}
       {tab === "operations" && <Operations />}

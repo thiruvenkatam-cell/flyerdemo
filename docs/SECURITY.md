@@ -3,6 +3,7 @@
 ## Authentication
 
 - **Passwords:** Argon2id (argon2-cffi), with transparent rehash when parameters change. Policy: 12–128 characters, using at least three character classes. New staff accounts start with `must_change_password`.
+- **Lockout recovery:** the lock expires on its own; a completed password reset or an admin's **Unlock** clears it immediately; and anyone with server shell access can run `python -m app.cli unlock-user --email …` (audited, never reactivates suspended accounts).
 - **Login protection:** a generic error message that never reveals whether an email exists, plus a dummy hash verification so response timing doesn't leak it either. Accounts lock after 5 failures for 15 minutes (configurable). Rate limits apply per IP (10/min) and per email (10 per 5 min). Nginx adds a further limit on `/auth` routes.
 - **Tokens:** short-lived JWT access tokens (15 min, HS256, `aud` = staff or portal, `iss`, `sid`). Every request also checks that the session is not revoked and the user is active, so logout and suspension take effect immediately.
 - **Refresh tokens:** opaque, stored only as HMAC-SHA256 hashes, rotated on every use. Re-using an already-rotated token revokes the session (theft detection).

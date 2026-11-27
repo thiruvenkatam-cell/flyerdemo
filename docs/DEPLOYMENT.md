@@ -81,6 +81,7 @@ cd /opt/flyer/deploy && ./scripts/deploy.sh v1.2.0
 | Logs | `dc logs -f api worker` (JSON, with request IDs; Docker rotates at 20 MB × 5) |
 | Health | `curl https://<domain>/api/health/ready` returns DB status and migration revision |
 | Run periodic jobs now | `dc exec worker python -m app.cli run-jobs` |
+| Emergency unlock (locked-out admin) | `dc exec api python -m app.cli unlock-user --email admin@company.com` (add `--portal` for a customer portal account). Clears only the failed-login lockout; it does not reactivate suspended accounts. Every use is audited as `auth.*.unlocked_via_cli`. |
 | Background job history | `background_job_records` table (worker jobs and backup heartbeats) |
 | Integration status | Staff UI → System Settings → Integrations & health |
 | Scale API | `dc up -d --scale api=2` (rate limits are shared through Redis) |

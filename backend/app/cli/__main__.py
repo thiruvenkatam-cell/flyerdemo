@@ -5,6 +5,7 @@
   python -m app.cli seed-dev                    # DEVELOPMENT ONLY: clearly-labelled test users and records
   python -m app.cli worker                      # background worker loop
   python -m app.cli run-jobs                    # run all periodic jobs once
+  python -m app.cli unlock-user --email a@b.c [--portal]   # emergency: clear a failed-login lockout (audited)
 """
 from __future__ import annotations
 
@@ -135,6 +136,42 @@ def cmd_apply_sql(args) -> None:
     print(f"Applied {args.path}")
 
 
+def unlock_account(db, email: str, portal: bool = False) -> str:
+    """Clear the failed-login lockout for one account. Does NOT reactivate suspended accounts
+    (suspension is a deliberate administrative decision). Returns a human-readable result."""
+    from app.models import PortalUser, User
+    from app.services import audit
+
+    model = PortalUser if portal else User
+    kind = "portal" if portal else "staff"
+    subject = db.execute(select(model).where(model.email == email.strip().lower())).scalar_one_or_none()
+    if subject is None:
+        return f"No {kind} account found for {email}."
+    now = datetime.now(timezone.utc)
+    was_locked = subject.locked_until is not None and subject.locked_until > now
+    before = {"locked_until": subject.locked_until.isoformat() if subject.locked_until else None,
+              "failed_login_count": subject.failed_login_count}
+    subject.locked_until = None
+    subject.failed_login_count = 0
+    actor = audit.Actor(type="system", label=f"cli:{getpass.getuser()}")
+    audit.record(db, actor, f"auth.{kind}.unlocked_via_cli", kind, subject.id,
+                 f"Lockout cleared from server CLI for {subject.email}", before=before,
+                 after={"locked_until": None, "failed_login_count": 0})
+    db.commit()
+    msg = f"{kind.capitalize()} account {subject.email}: " + ("lockout cleared." if was_locked else "was not locked; failed-login counter reset.")
+    if not subject.is_active:
+        msg += " NOTE: this account is SUSPENDED and still cannot sign in (reactivate it in User Management)."
+    return msg
+
+
+def cmd_unlock_user(args) -> None:
+    with SessionLocal() as db:
+        msg = unlock_account(db, args.email, args.portal)
+    print(msg)
+    if msg.startswith("No "):
+        sys.exit(1)
+
+
 def main() -> None:
     configure_logging(get_settings().log_level, as_json=False)
     p = argparse.ArgumentParser(prog="python -m app.cli")
@@ -150,6 +187,10 @@ def main() -> None:
     sq = sub.add_parser("apply-sql")
     sq.add_argument("path")
     sq.set_defaults(fn=cmd_apply_sql)
+    un = sub.add_parser("unlock-user", help="Clear a failed-login lockout (staff by default)")
+    un.add_argument("--email", required=True)
+    un.add_argument("--portal", action="store_true", help="Unlock a customer portal account instead of a staff account")
+    un.set_defaults(fn=cmd_unlock_user)
     args = p.parse_args()
     args.fn(args)
 

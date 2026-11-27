@@ -1,0 +1,34 @@
+# Secrets & local config — never commit
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+deploy/secrets/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+backend/var/
+
+# Node
+node_modules/
+.next/
+out/
+frontend/test-results/
+frontend/playwright-report/
+
+# OS / editors
+.DS_Store
+.idea/
+.vscode/
+
+# Backups & uploads
+backups/
+*.dump
+*.sql.gz
+*.gpg

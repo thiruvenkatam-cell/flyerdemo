@@ -1,7 +1,7 @@
 "use client";
 
 import { use, useState } from "react";
-import { Button, Card, ErrorBox, PageHeader, Spinner, StatusBadge, Textarea, useToast } from "@/components/ui";
+import { Avatar, Button, Card, ErrorBox, PageHeader, Spinner, StatusBadge, Textarea, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { dateTime, humanize } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
@@ -22,8 +22,11 @@ export default function Ticket({ params }: { params: Promise<{ id: string }> }) 
       <Card>
         <div className="mb-3 rounded-md bg-surface-2 p-3 text-sm"><p className="mb-1 text-xs text-muted">You · {dateTime(t.created_at)}</p><p className="whitespace-pre-wrap">{t.description}</p></div>
         <ul className="grid gap-2">{t.messages.map((m, i) => (
-          <li key={i} className={`rounded-md border p-3 text-sm ${m.from_customer ? "border-border" : "border-brand/30 bg-brand-50"}`}>
-            <p className="mb-1 text-xs text-muted">{m.from_customer ? m.author : `Flyer Support${m.staff_first_name ? ` (${m.staff_first_name})` : ""}`} · {dateTime(m.created_at)}</p><p className="whitespace-pre-wrap">{m.body}</p></li>
+          <li key={i} className={`flex gap-3 ${m.from_customer ? "flex-row-reverse" : ""}`}>
+            <Avatar name={m.from_customer ? m.author : `Flyer ${m.staff_first_name ?? "Support"}`} size="sm" />
+            <div className={`max-w-[85%] rounded-xl border p-3 text-sm ${m.from_customer ? "border-border bg-surface" : "border-brand/20 bg-brand-50"}`}>
+              <p className="mb-1 text-xs text-muted">{m.from_customer ? m.author : `Flyer Support${m.staff_first_name ? ` (${m.staff_first_name})` : ""}`} · {dateTime(m.created_at)}</p><p className="whitespace-pre-wrap">{m.body}</p>
+            </div></li>
         ))}</ul>
         {t.resolution && <p className="mt-3 rounded-md bg-success-bg p-3 text-sm text-success">Resolution: {t.resolution}</p>}
         {t.status !== "closed" && <div className="mt-4 grid gap-2">

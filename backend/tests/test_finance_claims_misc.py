@@ -230,4 +230,9 @@ def test_credit_hold_block_policy(as_role, new_customer, ref):
 def test_health_endpoints(client):
     assert client.get("/api/health/live").json() == {"status": "ok"}
     r = client.get("/api/health/ready").json()
-    assert r["database"] == "ok" and r["migration"] == "0002"
+    from alembic.config import Config
+    from alembic.script import ScriptDirectory
+
+    import os
+    head = ScriptDirectory.from_config(Config(os.path.join(os.path.dirname(os.path.dirname(__file__)), "alembic.ini"))).get_current_head()
+    assert r["database"] == "ok" and r["migration"] == head  # running DB is at the latest migration

@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Clock, FileCheck2, Globe2, PackageSearch, Plane, ShieldCheck } from "lucide-react";
+import { Clock, FileCheck2, Globe2, PackageSearch, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -66,10 +66,7 @@ export default function Home() {
         </div>
       </header>
 
-      <section className="brand-gradient relative overflow-hidden text-white">
-        <div className="pointer-events-none absolute -left-24 top-10 h-72 w-72 rounded-full bg-sky-400/30 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -right-10 -bottom-24 h-80 w-80 rounded-full bg-fuchsia-500/25 blur-3xl" aria-hidden />
-        <Plane className="pointer-events-none absolute right-10 top-10 hidden h-40 w-40 -rotate-12 text-white/10 md:block" aria-hidden />
+      <section className="brand-panel relative overflow-hidden text-white">
         <div className="relative mx-auto max-w-6xl px-4 py-14 sm:py-20">
           <p className="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur">Air cargo & express · Shipping · Warehousing · E-commerce</p>
           <h1 className="max-w-2xl text-3xl font-extrabold leading-tight sm:text-5xl">Where is your shipment?</h1>
@@ -78,7 +75,7 @@ export default function Home() {
             <label htmlFor="tn" className="sr-only">Tracking number</label>
             <input id="tn" placeholder="e.g. FW7K3QH9M2XA" value={tn} onChange={(e) => setTn(e.target.value)} maxLength={20}
               className="h-12 flex-1 rounded-xl border-0 bg-white px-4 text-base text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-4 focus:ring-sky-300/50" />
-            <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-sky-400 to-cyan-400 px-6 font-semibold text-slate-900 shadow-lg hover:opacity-95">
+            <button type="submit" className="inline-flex h-12 items-center justify-center gap-2 rounded-xl bg-sky-500 px-6 font-semibold text-white hover:bg-sky-600">
               <PackageSearch className="h-5 w-5" aria-hidden /> Track
             </button>
           </form>
@@ -98,7 +95,7 @@ export default function Home() {
               </div>
             ))}
           </div>
-          <div className="mt-6 rounded-2xl border border-border bg-gradient-to-r from-indigo-50 to-sky-50 p-5 dark:from-indigo-500/10 dark:to-sky-500/10">
+          <div className="mt-6 rounded-2xl border border-border bg-brand-50 p-5">
             <p className="font-semibold">Already a customer?</p>
             <p className="mt-1 text-sm text-muted">Book shipments, upload customs documents, download invoices and talk to our team in the customer portal.</p>
             <Link href="/portal/login" className="mt-3 inline-block text-sm font-semibold text-brand hover:underline">Go to the customer portal →</Link>

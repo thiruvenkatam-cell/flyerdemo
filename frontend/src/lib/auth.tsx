@@ -4,9 +4,9 @@ import { usePathname, useRouter } from "next/navigation";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 
-export type StaffUser = { id: string; email: string; full_name: string; roles: string[]; permissions: string[]; must_change_password: boolean };
+export type StaffUser = { id: string; email: string; full_name: string; avatar_url: string | null; roles: string[]; permissions: string[]; must_change_password: boolean };
 export type PortalAccount = { customer_id: string; code: string; name: string; role: string; can_view_invoices: boolean; can_book: boolean };
-export type PortalUser = { id: string; email: string; full_name: string; phone: string | null; email_notifications: boolean; accounts: PortalAccount[] };
+export type PortalUser = { id: string; email: string; full_name: string; avatar_url: string | null; phone: string | null; email_notifications: boolean; accounts: PortalAccount[] };
 
 type Ctx<U> = { user: U | null; loading: boolean; reload: () => Promise<void>; logout: () => Promise<void> };
 

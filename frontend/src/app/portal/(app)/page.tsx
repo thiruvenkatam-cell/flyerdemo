@@ -28,13 +28,11 @@ export default function PortalHome() {
 
   return (
     <>
-      <section className="brand-gradient animate-in relative mb-6 overflow-hidden rounded-3xl p-6 text-white shadow-pop sm:p-8">
-        <div className="pointer-events-none absolute -right-10 -top-10 h-56 w-56 rounded-full bg-sky-400/30 blur-3xl" aria-hidden />
-        <Plane className="pointer-events-none absolute bottom-4 right-6 h-24 w-24 -rotate-12 text-white/10" aria-hidden />
+      <section className="brand-panel animate-in relative mb-6 overflow-hidden rounded-2xl p-6 text-white sm:p-7">
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm text-white/70">Welcome back</p>
-            <h1 className="text-2xl font-bold sm:text-3xl">Hello, {user?.full_name.split(" ")[0]} 👋</h1>
+            <h1 className="text-2xl font-bold sm:text-3xl">Hello, {user?.full_name.split(" ")[0]}</h1>
             <p className="mt-1 text-sm text-white/75">Here are your shipments with Flyer Worldwide Express.</p>
           </div>
           {canBook && <Link href="/portal/book" className="inline-flex items-center gap-2 self-start rounded-full bg-white px-5 py-2.5 text-sm font-semibold text-brand shadow-lg hover:bg-sky-50 sm:self-auto"><PlusCircle className="h-4 w-4" /> Book a shipment</Link>}

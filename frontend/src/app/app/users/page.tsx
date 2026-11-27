@@ -4,13 +4,13 @@ import { Plus } from "lucide-react";
 import { useState } from "react";
 import { DataTable } from "@/components/data-table";
 import { apiErrors } from "@/components/form-helpers";
-import { Alert, Badge, Button, Card, Checkbox, Dialog, Field, Input, PageHeader, Spinner, Tabs, useToast } from "@/components/ui";
+import { Alert, Badge, Button, Card, Checkbox, Dialog, Field, Input, PageHeader, Person, Spinner, Tabs, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useStaff } from "@/lib/auth";
 import { dateTime } from "@/lib/format";
 import { useApi } from "@/lib/hooks";
 
-type U = { id: string; email: string; full_name: string; phone: string | null; is_active: boolean; roles: string[]; last_login_at: string | null; locked_until: string | null };
+type U = { id: string; avatar_url: string | null; email: string; full_name: string; phone: string | null; is_active: boolean; roles: string[]; last_login_at: string | null; locked_until: string | null };
 type Role = { code: string; name: string; description: string; is_system: boolean; permissions: string[] };
 
 export default function Users() {
@@ -41,7 +41,7 @@ export default function Users() {
         <DataTable<U> endpoint="/users" reloadKey={key} searchPlaceholder="Name or email"
           filters={[{ name: "role", label: "Role", options: (roles || []).map((r) => ({ value: r.code, label: r.name })) }]}
           columns={[
-            { key: "n", header: "Name", render: (r) => <><div className="font-medium">{r.full_name}</div><div className="text-xs text-muted">{r.email}</div></> },
+            { key: "n", header: "Name", render: (r) => <span className="font-medium"><Person name={r.full_name} src={r.avatar_url} size="sm" sub={r.email} /></span> },
             { key: "r", header: "Roles", render: (r) => <div className="flex flex-wrap gap-1">{r.roles.map((x) => <Badge key={x} tone="brand">{x.replace("_", " ")}</Badge>)}</div> },
             { key: "s", header: "Status", render: (r) => !r.is_active ? <Badge tone="danger">Suspended</Badge> : r.locked_until && new Date(r.locked_until) > new Date() ? <Badge tone="warning">Locked</Badge> : <Badge tone="success">Active</Badge> },
             { key: "l", header: "Last sign-in", mobileHidden: true, render: (r) => dateTime(r.last_login_at) },

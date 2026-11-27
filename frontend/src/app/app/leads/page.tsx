@@ -6,7 +6,7 @@ import { Suspense, useState } from "react";
 import { DataTable } from "@/components/data-table";
 import { apiErrors } from "@/components/form-helpers";
 import { CountrySelect, UserSelect } from "@/components/pickers";
-import { Alert, Button, Dialog, Field, Input, PageHeader, StatusBadge, Textarea } from "@/components/ui";
+import { Alert, Button, Dialog, Field, Input, PageHeader, Person, StatusBadge, Textarea } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useStaff } from "@/lib/auth";
 import { date } from "@/lib/format";
@@ -39,7 +39,7 @@ function Leads() {
           { key: "lane", header: "Destination", mobileHidden: true, render: (r) => r.destination_city ? `${r.destination_city}, ${r.destination_country}` : "—" },
           { key: "status", header: "Status", sort: "status", render: (r) => <StatusBadge status={r.status} /> },
           { key: "fu", header: "Follow-up", sort: "follow_up_date", render: (r) => <span className={r.follow_up_date && r.follow_up_date <= new Date().toISOString().slice(0, 10) && !["converted", "lost", "cancelled"].includes(r.status) ? "font-medium text-danger" : ""}>{date(r.follow_up_date)}</span> },
-          { key: "owner", header: "Assigned", mobileHidden: true, render: (r) => r.assigned_to_name ?? "—" },
+          { key: "owner", header: "Assigned", mobileHidden: true, render: (r) => <Person name={r.assigned_to_name} /> },
           { key: "src", header: "Source", mobileHidden: true, render: (r) => r.source ?? "—" },
         ]} />
       <Dialog open={open} onClose={() => setOpen(false)} title="New enquiry" wide footer={<><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={create} loading={busy} disabled={!v.contact_name.trim()}>Create enquiry</Button></>}>

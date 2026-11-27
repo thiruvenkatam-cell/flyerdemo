@@ -34,7 +34,9 @@ class UserOut(BaseModel):
 
 
 def _out(u: User) -> dict:
-    return {"id": u.id, "email": u.email, "full_name": u.full_name, "phone": u.phone, "is_active": u.is_active,
+    from app.api.v1.avatars import avatar_url
+
+    return {"avatar_url": avatar_url("staff", u), "id": u.id, "email": u.email, "full_name": u.full_name, "phone": u.phone, "is_active": u.is_active,
             "roles": u.role_codes, "last_login_at": u.last_login_at, "locked_until": u.locked_until, "created_at": u.created_at}
 
 
@@ -89,7 +91,9 @@ def assignable_users(permission: str = Query(..., max_length=60), actor=Depends(
         raise ValidationFailed("Unknown permission")
     rows = db.execute(select(User).where(User.is_active.is_(True), User.roles.any(Role.permissions.any(Permission.code == permission)))
                       .order_by(User.full_name)).scalars().all()
-    return [{"id": u.id, "full_name": u.full_name} for u in rows]
+    from app.api.v1.avatars import avatar_url
+
+    return [{"id": u.id, "full_name": u.full_name, "avatar_url": avatar_url("staff", u)} for u in rows]
 
 
 @router.post("/users", status_code=201)

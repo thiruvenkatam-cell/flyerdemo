@@ -6,7 +6,7 @@ import { useState } from "react";
 import { DataTable } from "@/components/data-table";
 import { apiErrors } from "@/components/form-helpers";
 import { UserSelect } from "@/components/pickers";
-import { Alert, Badge, Button, Dialog, Field, Select, StatusBadge, Textarea, PageHeader, useToast } from "@/components/ui";
+import { Alert, Badge, Button, Dialog, Field, PageHeader, Person, Select, StatusBadge, Textarea, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useStaff } from "@/lib/auth";
 import { EXCEPTION_KINDS } from "@/lib/constants";
@@ -33,7 +33,7 @@ export default function Exceptions() {
           { key: "shp", header: "Shipment", render: (r) => <Link onClick={(e) => e.stopPropagation()} className="text-brand hover:underline" href={`/app/shipments/${r.shipment_id}`}>{r.shipment_reference}</Link> },
           { key: "sev", header: "Severity", sort: "severity", render: (r) => <StatusBadge status={r.severity} /> },
           { key: "status", header: "Status", render: (r) => <StatusBadge status={r.status} /> },
-          { key: "who", header: "Assigned", mobileHidden: true, render: (r) => r.assigned_to_name ?? <Badge tone="warning">Unassigned</Badge> },
+          { key: "who", header: "Assigned", mobileHidden: true, render: (r) => r.assigned_to_name ? <Person name={r.assigned_to_name} /> : <Badge tone="warning">Unassigned</Badge> },
           { key: "at", header: "Detected", sort: "detected_at", mobileHidden: true, render: (r) => <><div>{dateTime(r.detected_at)}</div><div className="text-xs text-muted">{r.source}</div></> },
           { key: "act", header: "", render: (r) => manage && ["open", "in_progress"].includes(r.status) ? <Button size="sm" variant="secondary" onClick={(e) => { e.stopPropagation(); setSel(r); setErr(null); setF({ status: r.status, assigned_to_id: r.assigned_to_id ?? "", resolution_note: "" }); }}>Handle</Button> : null },
         ]} />

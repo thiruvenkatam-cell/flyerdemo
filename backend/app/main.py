@@ -6,7 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import text
 from sqlalchemy.orm import Session
 
-from app.api.v1 import (admin, auth, bookings, customers, documents, finance, leads, operations, portal, quotations, reports,
+from app.api.v1 import (admin, auth, avatars, bookings, customers, documents, finance, leads, operations, portal, quotations, reports,
                         shipments, support, users)
 from app.core.config import get_settings
 from app.core.db import get_db
@@ -47,7 +47,7 @@ def create_app() -> FastAPI:
     v1 = APIRouter(prefix="/api/v1")
     for r in (auth.router, auth.portal_router, users.router, customers.router, leads.router, quotations.router, bookings.router,
               shipments.router, operations.router, documents.router, finance.router, support.router, admin.router, reports.router,
-              portal.router, portal.public):
+              portal.router, portal.public, avatars.router):
         v1.include_router(r)
     app.include_router(v1)
 

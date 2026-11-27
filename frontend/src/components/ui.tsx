@@ -11,11 +11,11 @@ import { ACCENTS, sectionFor, type AccentName } from "@/lib/nav";
 /* ---------------- Buttons ---------------- */
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "success";
 const btn: Record<BtnVariant, string> = {
-  primary: "bg-gradient-to-b from-[#3346a3] to-brand text-white shadow-sm shadow-brand/30 hover:from-brand hover:to-brand-600 dark:from-brand dark:to-brand dark:text-[#0b1020]",
+  primary: "bg-brand text-white shadow-sm hover:bg-brand-600 dark:text-[#0b1020]",
   secondary: "bg-surface border border-border text-text shadow-sm hover:border-ring/50 hover:bg-brand-50",
   ghost: "text-text hover:bg-brand-50",
-  danger: "bg-gradient-to-b from-rose-500 to-rose-600 text-white shadow-sm shadow-rose-600/30 hover:from-rose-600 hover:to-rose-700",
-  success: "bg-gradient-to-b from-emerald-500 to-emerald-600 text-white shadow-sm shadow-emerald-600/30 hover:from-emerald-600 hover:to-emerald-700",
+  danger: "bg-rose-600 text-white shadow-sm hover:bg-rose-700",
+  success: "bg-emerald-600 text-white shadow-sm hover:bg-emerald-700",
 };
 const btnSize = { sm: "h-8 px-3 text-[13px]", md: "h-10 px-4 text-sm" };
 
@@ -175,7 +175,7 @@ export function Stat({ label, value, hint, tone, href, icon, accent = "indigo" }
   const body = (
     <div className={cn("group relative h-full overflow-hidden rounded-2xl border border-border bg-surface p-4 shadow-card transition-all",
       href && "hover:-translate-y-0.5 hover:border-ring/40 hover:shadow-pop")}>
-      <div className={cn("pointer-events-none absolute inset-0 bg-gradient-to-br to-transparent opacity-80", ACCENTS[accent].soft)} aria-hidden />
+      <div className={cn("absolute inset-x-0 top-0 h-0.5", ACCENTS[accent].bar)} aria-hidden />
       <div className="relative flex items-start justify-between gap-2">
         <div className="min-w-0">
           <div className="text-xs font-medium text-muted">{label}</div>
@@ -307,5 +307,48 @@ export function Tabs({ tabs, value, onChange }: { tabs: { id: string; label: Rea
         </button>
       ))}
     </div>
+  );
+}
+
+/* ---------------- Avatars ---------------- */
+// Solid, readable colours; each person always gets the same one (derived from their name).
+const AVATAR_COLOURS = ["bg-sky-600", "bg-violet-600", "bg-emerald-600", "bg-amber-600", "bg-rose-600", "bg-indigo-600", "bg-teal-600", "bg-fuchsia-600", "bg-orange-600", "bg-blue-600", "bg-cyan-700", "bg-pink-600"];
+const AVATAR_SIZES = { xs: "h-6 w-6 text-[10px]", sm: "h-8 w-8 text-xs", md: "h-10 w-10 text-sm", lg: "h-14 w-14 text-lg", xl: "h-24 w-24 text-3xl" };
+
+export function initialsOf(name: string | null | undefined): string {
+  const parts = (name || "?").replace(/\(.*?\)/g, "").trim().split(/\s+/).filter(Boolean);
+  return ((parts[0]?.[0] ?? "?") + (parts.length > 1 ? parts[parts.length - 1][0] : "")).toUpperCase();
+}
+
+function colourFor(name: string): string {
+  let h = 0;
+  for (const ch of name.toLowerCase()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return AVATAR_COLOURS[h % AVATAR_COLOURS.length];
+}
+
+export function Avatar({ name, src, size = "md", className }: { name: string | null | undefined; src?: string | null; size?: keyof typeof AVATAR_SIZES; className?: string }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  const label = name || "Unknown";
+  if (src && !failed) {
+    // eslint-disable-next-line @next/next/no-img-element
+    return <img src={src} alt={label} onError={() => setFailed(true)} className={cn("max-w-none shrink-0 rounded-full object-cover ring-2 ring-surface", AVATAR_SIZES[size], className)} />;
+  }
+  return (
+    <span role="img" aria-label={label} title={label}
+      className={cn("inline-flex shrink-0 select-none items-center justify-center rounded-full font-semibold text-white ring-2 ring-surface", AVATAR_SIZES[size], colourFor(label), className)}>
+      {initialsOf(label)}
+    </span>
+  );
+}
+
+/** Name with avatar, for "assigned to", authors, owners. */
+export function Person({ name, src, size = "xs", sub }: { name: string | null | undefined; src?: string | null; size?: "xs" | "sm"; sub?: React.ReactNode }) {
+  if (!name) return <span className="text-muted">—</span>;
+  return (
+    <span className="inline-flex min-w-0 items-center gap-2">
+      <Avatar name={name} src={src} size={size} />
+      <span className="min-w-0"><span className="block truncate">{name}</span>{sub && <span className="block truncate text-xs text-muted">{sub}</span>}</span>
+    </span>
   );
 }

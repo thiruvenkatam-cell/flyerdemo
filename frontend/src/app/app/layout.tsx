@@ -5,17 +5,13 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import React, { useEffect, useRef, useState } from "react";
 import { Logo, ThemeToggle } from "@/components/brand";
-import { Alert, Input, Spinner } from "@/components/ui";
+import { Alert, Avatar, Input, Spinner } from "@/components/ui";
 import { api } from "@/lib/api";
 import { StaffAuthProvider, useStaff } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { useDebounced } from "@/lib/hooks";
 import { ACCENTS, NAV } from "@/lib/nav";
 import { ReferenceProvider } from "@/lib/reference";
-
-function initials(name: string) {
-  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join("");
-}
 
 function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
   const { can, user } = useStaff();
@@ -51,7 +47,7 @@ function Sidebar({ onNavigate }: { onNavigate?: () => void }) {
       </nav>
       {user && (
         <div className="m-3 flex shrink-0 items-center gap-3 rounded-xl bg-white/10 p-3">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-xs font-bold text-white">{initials(user.full_name)}</span>
+          <Avatar name={user.full_name} src={user.avatar_url} size="sm" className="ring-white/20" />
           <div className="min-w-0 text-xs">
             <div className="truncate font-semibold text-white">{user.full_name}</div>
             <div className="truncate capitalize text-white/60">{user.roles.map((r) => r.replace("_", " ")).join(", ")}</div>
@@ -128,7 +124,7 @@ function QuickCreate() {
   return (
     <div ref={box} className="relative">
       <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu"
-        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-gradient-to-r from-brand to-blue-600 px-4 text-sm font-medium text-white shadow-md shadow-brand/30 hover:opacity-95">
+        className="inline-flex h-10 items-center gap-1.5 rounded-full bg-brand px-4 text-sm font-medium text-white shadow-sm hover:bg-brand-600 dark:text-[#0b1020]">
         <Plus className="h-4 w-4" aria-hidden /><span className="hidden sm:inline">New</span>
       </button>
       {open && (
@@ -158,12 +154,12 @@ function UserMenu() {
   return (
     <div ref={box} className="relative">
       <button onClick={() => setOpen(!open)} aria-expanded={open} aria-haspopup="menu" aria-label="Account menu" className="flex items-center gap-1.5 rounded-full p-1 pr-2 hover:bg-brand-50">
-        <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-gradient-to-br from-sky-400 to-indigo-500 text-xs font-bold text-white">{initials(user.full_name)}</span>
+        <Avatar name={user.full_name} src={user.avatar_url} size="sm" />
         <ChevronDown className="h-4 w-4 text-muted" aria-hidden />
       </button>
       {open && (
         <div role="menu" className="animate-in absolute right-0 top-12 z-40 w-60 rounded-2xl border border-border bg-surface p-1.5 shadow-pop">
-          <div className="px-3 py-2"><p className="text-sm font-semibold">{user.full_name}</p><p className="truncate text-xs text-muted">{user.email}</p></div>
+          <div className="flex items-center gap-3 px-3 py-2.5"><Avatar name={user.full_name} src={user.avatar_url} size="md" /><div className="min-w-0"><p className="truncate text-sm font-semibold">{user.full_name}</p><p className="truncate text-xs text-muted">{user.email}</p></div></div>
           <Link role="menuitem" href="/app/account" onClick={() => setOpen(false)} className="flex items-center gap-2 rounded-xl px-3 py-2 text-sm hover:bg-brand-50"><UserCircle className="h-4 w-4" /> My account</Link>
           <button role="menuitem" onClick={logout} className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-sm text-danger hover:bg-danger-bg"><LogOut className="h-4 w-4" /> Sign out</button>
         </div>
@@ -178,14 +174,14 @@ function Shell({ children }: { children: React.ReactNode }) {
   if (loading || !user) return <Spinner label="Checking your session" />;
   return (
     <div className="flex min-h-screen">
-      <aside className="sidebar-gradient sticky top-0 hidden h-screen w-64 shrink-0 flex-col text-white lg:flex">
+      <aside className="sidebar-panel sticky top-0 hidden h-screen w-64 shrink-0 flex-col text-white lg:flex">
         <div className="border-b border-white/10 px-4 py-4"><Logo href="/app" light /></div>
         <Sidebar />
       </aside>
       {mobile && (
         <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal aria-label="Navigation">
           <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setMobile(false)} />
-          <aside className="sidebar-gradient animate-in absolute inset-y-0 left-0 flex w-72 flex-col text-white">
+          <aside className="sidebar-panel animate-in absolute inset-y-0 left-0 flex w-72 flex-col text-white">
             <div className="flex items-center justify-between border-b border-white/10 px-4 py-4"><Logo href="/app" light /><button aria-label="Close menu" onClick={() => setMobile(false)}><X className="h-5 w-5" /></button></div>
             <Sidebar onNavigate={() => setMobile(false)} />
           </aside>

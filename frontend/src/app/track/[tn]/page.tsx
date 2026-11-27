@@ -15,8 +15,7 @@ export default function TrackPage({ params }: { params: Promise<{ tn: string }> 
   const { data, error, loading } = useApi<Track>(`/public/track/${encodeURIComponent(tn)}`);
   return (
     <div className="min-h-screen">
-      <header className="brand-gradient relative overflow-hidden text-white">
-        <div className="pointer-events-none absolute -right-10 -top-16 h-60 w-60 rounded-full bg-sky-400/30 blur-3xl" aria-hidden />
+      <header className="brand-panel relative overflow-hidden text-white">
         <div className="relative mx-auto flex max-w-3xl items-center justify-between px-4 py-4"><Logo light /><ThemeToggle /></div>
         <div className="relative mx-auto max-w-3xl px-4 pb-16 pt-4">
           <p className="text-sm text-white/70">Tracking number</p>

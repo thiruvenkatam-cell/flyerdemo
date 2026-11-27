@@ -38,7 +38,7 @@ export function ShipmentProgress({ code, category, compact }: { code?: string | 
     return (
       <div className="w-full" aria-label={`Progress: ${STAGES[current].label}`}>
         <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-bg">
-          <div className={cn("h-full rounded-full transition-all", problem ? "bg-rose-500" : done ? "bg-emerald-500" : "bg-gradient-to-r from-indigo-500 via-sky-500 to-teal-400")} style={{ width: `${Math.max(pct, 6)}%` }} />
+          <div className={cn("h-full rounded-full transition-all", problem ? "bg-rose-500" : done ? "bg-emerald-500" : "bg-sky-500")} style={{ width: `${Math.max(pct, 6)}%` }} />
         </div>
       </div>
     );
@@ -52,7 +52,7 @@ export function ShipmentProgress({ code, category, compact }: { code?: string | 
         const Icon = reached && !isCurrent ? Check : s.icon;
         return (
           <li key={s.label} className="relative flex flex-1 flex-col items-center text-center" aria-current={isCurrent ? "step" : undefined}>
-            {i > 0 && <span className={cn("absolute right-1/2 top-[18px] h-1 w-full -translate-y-1/2 rounded-full", i <= current ? (problem && i === current ? "bg-rose-300" : "bg-gradient-to-r from-indigo-500 to-sky-500") : "bg-neutral-bg")} aria-hidden />}
+            {i > 0 && <span className={cn("absolute right-1/2 top-[18px] h-1 w-full -translate-y-1/2 rounded-full", i <= current ? (problem && i === current ? "bg-rose-300" : "bg-indigo-500") : "bg-neutral-bg")} aria-hidden />}
             <span className={cn("relative z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border-2 transition-colors",
               done ? "border-emerald-500 bg-emerald-500 text-white"
                 : isCurrent && problem ? "border-rose-500 bg-rose-500 text-white ring-4 ring-rose-500/20"

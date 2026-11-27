@@ -6,7 +6,7 @@ import {
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { Bar, BarChart, CartesianGrid, Cell, Pie, PieChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
-import { Badge, Card, EmptyState, ErrorBox, Field, Input, PageHeader, Spinner, Stat, StatusBadge, Tabs } from "@/components/ui";
+import { Avatar, Badge, Card, EmptyState, ErrorBox, Field, Input, PageHeader, Spinner, Stat, StatusBadge, Tabs } from "@/components/ui";
 import { qs } from "@/lib/api";
 import { useStaff } from "@/lib/auth";
 import { dateTime, humanize, moneyMap, todayISO } from "@/lib/format";
@@ -107,7 +107,7 @@ function Management({ from, to }: { from: string; to: string }) {
         <Card icon={Activity} accent="violet" title="Recent activity" bodyClassName="p-0">
           {!data.recent_activity ? <p className="p-4 text-sm text-muted">Activity feed requires audit access.</p> : (
             <ul className="divide-y divide-border">{data.recent_activity.map((a, i) => (
-              <li key={i} className="px-3 py-2 text-sm"><p className="truncate">{a.summary || humanize(a.action)}</p><p className="text-xs text-muted">{a.actor} · {dateTime(a.at)}</p></li>
+              <li key={i} className="flex items-center gap-3 px-4 py-2.5 text-sm"><Avatar name={a.actor} size="sm" /><div className="min-w-0"><p className="truncate">{a.summary || humanize(a.action)}</p><p className="text-xs text-muted">{a.actor} · {dateTime(a.at)}</p></div></li>
             ))}</ul>
           )}
         </Card>
@@ -230,14 +230,11 @@ export default function Overview() {
   const greeting = hour < 12 ? "Good morning" : hour < 17 ? "Good afternoon" : "Good evening";
   return (
     <>
-      <section className="brand-gradient animate-in relative mb-6 overflow-hidden rounded-3xl p-6 text-white shadow-pop sm:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-sky-400/25 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute -bottom-20 right-40 h-56 w-56 rounded-full bg-fuchsia-400/20 blur-3xl" aria-hidden />
-        <Plane className="pointer-events-none absolute right-8 top-6 h-24 w-24 -rotate-12 text-white/10" aria-hidden />
+      <section className="brand-panel animate-in relative mb-6 overflow-hidden rounded-2xl p-6 text-white sm:p-7">
         <div className="relative flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm text-white/70">{new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</p>
-            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{greeting}, {user?.full_name.split(" ")[0]} 👋</h1>
+            <h1 className="mt-1 text-2xl font-bold sm:text-3xl">{greeting}, {user?.full_name.split(" ")[0]}</h1>
             <p className="mt-1 text-sm text-white/75">Here is what is happening across Flyer Worldwide Express. Every figure is live from the database.</p>
           </div>
           {tab !== "operations" && (

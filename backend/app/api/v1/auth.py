@@ -63,7 +63,9 @@ def _clear_cookies(response: Response, audience: Audience) -> None:
 
 
 def staff_profile(user: User) -> dict:
-    return {"id": str(user.id), "email": user.email, "full_name": user.full_name, "roles": user.role_codes,
+    from app.api.v1.avatars import avatar_url
+
+    return {"id": str(user.id), "email": user.email, "full_name": user.full_name, "roles": user.role_codes, "avatar_url": avatar_url("staff", user),
             "permissions": sorted(user.permission_codes), "must_change_password": user.must_change_password}
 
 
@@ -75,7 +77,9 @@ def portal_profile(db: Session, pu: PortalUser) -> dict:
         c = db.get(Customer, m.customer_id)
         accounts.append({"customer_id": str(c.id), "code": c.code, "name": c.display_name, "role": m.role,
                          "can_view_invoices": m.can_view_invoices or m.role == "admin", "can_book": m.can_book})
-    return {"id": str(pu.id), "email": pu.email, "full_name": pu.full_name, "phone": pu.phone,
+    from app.api.v1.avatars import avatar_url
+
+    return {"id": str(pu.id), "email": pu.email, "full_name": pu.full_name, "phone": pu.phone, "avatar_url": avatar_url("portal", pu),
             "email_notifications": pu.email_notifications, "accounts": accounts}
 
 

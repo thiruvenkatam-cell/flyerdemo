@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { apiErrors } from "@/components/form-helpers";
 import { UserSelect } from "@/components/pickers";
-import { Alert, Badge, Button, Card, Dialog, EmptyState, ErrorBox, Field, Input, PageHeader, Select, Spinner, StatusBadge, useToast } from "@/components/ui";
+import { Alert, Badge, Button, Card, Dialog, EmptyState, ErrorBox, Field, Input, PageHeader, Person, Select, Spinner, StatusBadge, useToast } from "@/components/ui";
 import { api, Page } from "@/lib/api";
 import { useStaff } from "@/lib/auth";
 import { date, todayISO } from "@/lib/format";
@@ -58,7 +58,7 @@ export default function Pickups() {
                 <p>{p.address.line1}, {p.address.city} {p.address.country_code}</p>
                 <p className="text-muted">{p.contact_name} {p.contact_phone}</p>
                 <p className="tabular">{p.window_start ? `${p.window_start.slice(0, 5)}–${p.window_end?.slice(0, 5) ?? ""}` : "Any time"} · {p.package_count} pcs{p.expected_weight_kg ? ` · ${p.expected_weight_kg} kg` : ""}</p>
-                <p>{p.assigned_user_name ? <>Assigned to <b>{p.assigned_user_name}</b></> : <Badge tone="warning">Unassigned</Badge>}</p>
+                <p>{p.assigned_user_name ? <Person name={p.assigned_user_name} /> : <Badge tone="warning">Unassigned</Badge>}</p>
                 {p.instructions && <p className="text-xs text-muted">{p.instructions}</p>}
                 {p.failure_reason && <p className="text-xs text-danger">Failed: {p.failure_reason}</p>}
               </div>

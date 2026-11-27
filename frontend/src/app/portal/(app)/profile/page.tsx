@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AvatarUploader } from "@/components/avatar-uploader";
 import { apiErrors } from "@/components/form-helpers";
 import { Alert, Badge, Button, Card, Checkbox, Field, Input, PageHeader, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -20,6 +21,7 @@ export default function Profile() {
       <PageHeader title="Profile & preferences" />
       <div className="grid max-w-3xl gap-4 md:grid-cols-2">
         <Card title="Your details">
+          <div className="mb-5 border-b border-border pb-5"><AvatarUploader name={user.full_name} src={user.avatar_url} endpoint="/portal/auth/me/avatar" onChange={reload} /></div>
           <div className="grid gap-3">
             <Field label="Email"><Input value={user.email} disabled /></Field>
             <Field label="Name"><Input value={p.full_name} onChange={(e) => setP({ ...p, full_name: e.target.value })} /></Field>
@@ -35,6 +37,7 @@ export default function Profile() {
         <Card title="Change password">
           <div className="grid gap-3">
             {err && <Alert tone="danger">{err}</Alert>}
+            <input type="text" name="username" autoComplete="username" value={user.email} readOnly hidden />
             <Field label="Current password"><Input type="password" autoComplete="current-password" value={pw.current_password} onChange={(e) => setPw({ ...pw, current_password: e.target.value })} /></Field>
             <Field label="New password" hint="12+ characters with a mix of character types"><Input type="password" autoComplete="new-password" value={pw.new_password} onChange={(e) => setPw({ ...pw, new_password: e.target.value })} /></Field>
             <Button onClick={async () => { setErr(null); try { await api("/portal/auth/change-password", { body: pw }); router.replace("/portal/login"); } catch (e) { setErr(apiErrors(e).general); } }}>Change password</Button>

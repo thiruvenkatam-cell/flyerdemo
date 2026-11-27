@@ -1,10 +1,10 @@
 "use client";
 
-import { FileText, LifeBuoy, LogOut, Package, PlusCircle, ReceiptText, ShieldCheck, User } from "lucide-react";
+import { FileText, LifeBuoy, LogOut, Package, PlusCircle, ReceiptText, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Logo, ThemeToggle } from "@/components/brand";
-import { Spinner } from "@/components/ui";
+import { Avatar, Spinner } from "@/components/ui";
 import { PortalAuthProvider, usePortal } from "@/lib/auth";
 import { cn } from "@/lib/cn";
 import { ReferenceProvider } from "@/lib/reference";
@@ -33,7 +33,7 @@ function Shell({ children }: { children: React.ReactNode }) {
           <nav aria-label="Portal" className="ml-auto hidden items-center gap-1 md:flex">
             {nav.map((n) => <Link key={n.href} href={n.href} aria-current={active(n.href) ? "page" : undefined} className={cn("rounded-full px-3.5 py-2 text-sm transition-colors", active(n.href) ? "bg-brand font-medium text-white shadow-sm dark:text-[#0b1020]" : "text-muted hover:bg-brand-50 hover:text-text")}>{n.label}</Link>)}
           </nav>
-          <Link href="/portal/profile" aria-label="Profile" className="ml-auto rounded-md p-2 text-muted hover:bg-surface-2 md:ml-0"><User className="h-4 w-4" /></Link>
+          <Link href="/portal/profile" aria-label="Your profile" className="ml-auto rounded-full p-0.5 hover:ring-2 hover:ring-ring/40 md:ml-0"><Avatar name={user.full_name} src={user.avatar_url} size="sm" /></Link>
           <ThemeToggle />
           <button onClick={logout} aria-label="Sign out" className="rounded-md p-2 text-muted hover:bg-surface-2"><LogOut className="h-4 w-4" /></button>
         </div>

@@ -6,7 +6,7 @@ import { useState } from "react";
 import { DataTable } from "@/components/data-table";
 import { apiErrors } from "@/components/form-helpers";
 import { CustomerPicker, UserSelect, type Customer } from "@/components/pickers";
-import { Alert, Badge, Button, Dialog, Field, Input, PageHeader, Select, StatusBadge, Textarea } from "@/components/ui";
+import { Alert, Badge, Button, Dialog, Field, Input, PageHeader, Person, Select, StatusBadge, Textarea } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useStaff } from "@/lib/auth";
 import { TICKET_CATEGORIES, TICKET_STATUSES } from "@/lib/constants";
@@ -46,7 +46,7 @@ export default function Tickets() {
           { key: "cat", header: "Category", mobileHidden: true, render: (r) => humanize(r.category) },
           { key: "pri", header: "Priority", sort: "priority", render: (r) => <StatusBadge status={r.priority === "normal" ? "neutral" : r.priority} label={r.priority} /> },
           { key: "st", header: "Status", sort: "status", render: (r) => <StatusBadge status={r.status} /> },
-          { key: "who", header: "Assigned", mobileHidden: true, render: (r) => r.assigned_to_name ?? "—" },
+          { key: "who", header: "Assigned", mobileHidden: true, render: (r) => <Person name={r.assigned_to_name} /> },
           { key: "due", header: "Due", sort: "due_at", mobileHidden: true, render: (r) => r.overdue ? <Badge tone="danger">Overdue</Badge> : dateTime(r.due_at) },
         ]} />
       <Dialog open={open} onClose={() => setOpen(false)} title="New support ticket" wide footer={<><Button variant="secondary" onClick={() => setOpen(false)}>Cancel</Button><Button onClick={create} disabled={!v.subject || !v.description}>Create</Button></>}>

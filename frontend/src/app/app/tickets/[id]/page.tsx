@@ -5,7 +5,7 @@ import { use, useState } from "react";
 import { DocumentsPanel } from "@/components/documents-panel";
 import { apiErrors } from "@/components/form-helpers";
 import { UserSelect } from "@/components/pickers";
-import { Alert, Badge, Button, Card, Checkbox, ErrorBox, Field, KV, PageHeader, Select, Spinner, StatusBadge, Textarea, useToast } from "@/components/ui";
+import { Alert, Avatar, Badge, Button, Card, Checkbox, ErrorBox, Field, KV, PageHeader, Select, Spinner, StatusBadge, Textarea, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useStaff } from "@/lib/auth";
 import { TICKET_STATUSES } from "@/lib/constants";
@@ -39,9 +39,12 @@ export default function TicketDetail({ params }: { params: Promise<{ id: string 
           <Card title="Conversation">
             <div className="mb-3 rounded-md bg-surface-2 p-3 text-sm"><p className="mb-1 text-xs text-muted">Original request · {dateTime(t.created_at)} · via {t.source}</p><p className="whitespace-pre-wrap">{t.description}</p></div>
             <ul className="grid gap-2">{t.messages.map((m) => (
-              <li key={m.id} className={`rounded-md border p-3 text-sm ${m.is_internal ? "border-warning bg-warning-bg" : m.from_customer ? "border-border" : "border-brand/30 bg-brand-50"}`}>
-                <p className="mb-1 text-xs text-muted">{m.author} · {dateTime(m.created_at)} {m.is_internal && <b className="text-warning">· Internal note (not visible to customer)</b>}</p>
-                <p className="whitespace-pre-wrap">{m.body}</p>
+              <li key={m.id} className="flex gap-3">
+                <Avatar name={m.author} size="sm" />
+                <div className={`min-w-0 flex-1 rounded-xl border p-3 text-sm ${m.is_internal ? "border-amber-300 bg-warning-bg" : m.from_customer ? "border-border bg-surface" : "border-brand/20 bg-brand-50"}`}>
+                  <p className="mb-1 text-xs text-muted"><b className="text-text">{m.author}</b> · {dateTime(m.created_at)} {m.is_internal && <b className="text-warning">· Internal note (not visible to customer)</b>}</p>
+                  <p className="whitespace-pre-wrap">{m.body}</p>
+                </div>
               </li>
             ))}</ul>
             {manage && t.status !== "closed" && <div className="mt-4 grid gap-2">

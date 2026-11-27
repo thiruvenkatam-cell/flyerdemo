@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { FileCheck2, PackageSearch, Plane, ShieldCheck } from "lucide-react";
+import { FileCheck2, PackageSearch, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useState } from "react";
@@ -22,10 +22,7 @@ const POINTS = [
 export function AuthShell({ title, subtitle, children }: { title: string; subtitle?: string; children: React.ReactNode }) {
   return (
     <div className="grid min-h-screen lg:grid-cols-2">
-      <aside className="brand-gradient relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between">
-        <div className="pointer-events-none absolute -left-20 bottom-0 h-80 w-80 rounded-full bg-sky-400/30 blur-3xl" aria-hidden />
-        <div className="pointer-events-none absolute right-0 top-10 h-72 w-72 rounded-full bg-fuchsia-500/25 blur-3xl" aria-hidden />
-        <Plane className="pointer-events-none absolute right-12 top-1/3 h-48 w-48 -rotate-12 text-white/10" aria-hidden />
+      <aside className="brand-panel relative hidden overflow-hidden p-12 text-white lg:flex lg:flex-col lg:justify-between">
         <Logo light />
         <div className="relative">
           <h2 className="max-w-md text-4xl font-extrabold leading-tight">Moving the world, one parcel at a time.</h2>

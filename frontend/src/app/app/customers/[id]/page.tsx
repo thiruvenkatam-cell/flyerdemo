@@ -4,7 +4,7 @@ import Link from "next/link";
 import { use, useState } from "react";
 import { apiErrors } from "@/components/form-helpers";
 import { CountrySelect } from "@/components/pickers";
-import { Alert, Badge, Button, Card, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorBox, Field, Input, KV, LinkButton, PageHeader, Select, Spinner, StatusBadge, Tabs, Textarea, useToast } from "@/components/ui";
+import { Alert, Avatar, Badge, Button, Card, Checkbox, ConfirmDialog, Dialog, EmptyState, ErrorBox, Field, Input, KV, LinkButton, PageHeader, Person, Select, Spinner, StatusBadge, Tabs, Textarea, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useStaff } from "@/lib/auth";
 import { date, dateTime, humanize, money, moneyMap } from "@/lib/format";
@@ -66,7 +66,7 @@ export default function CustomerDetail({ params }: { params: Promise<{ id: strin
       {tab === "overview" && (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card title="Account"><KV items={[["Legal name", c.legal_name], ["Primary contact", c.primary_contact_name], ["Email", c.email], ["Phone", c.phone], ["Country", c.country_code],
-            ["Preferred currency", c.preferred_currency], ["Status", <StatusBadge key="s" status={c.status} />], ["Category", c.category], ["Account owner", c.account_owner_name],
+            ["Preferred currency", c.preferred_currency], ["Status", <StatusBadge key="s" status={c.status} />], ["Category", c.category], ["Account owner", <Person key="o" name={c.account_owner_name} />],
             ["Notifications", c.email_opt_in ? "Email allowed" : "Opted out"], ["Customer since", date(c.created_at)]]} /></Card>
           {"tax_id" in c && <Card title="Restricted"><KV items={[["Tax ID", c.tax_id], ["Credit terms", `${c.credit_terms_days ?? 0} days`], ["Credit limit", c.credit_limit ? money(c.credit_limit, c.preferred_currency) : "None"],
             ["Billing cycle", humanize(c.billing_cycle)], ["Credit hold", c.credit_hold ? "Yes" : "No"], ["Internal notes", c.internal_notes]]} /></Card>}
@@ -193,7 +193,7 @@ function Activities({ id, manage }: { id: string; manage: boolean }) {
         <Button disabled={!body.trim()} onClick={async () => { await api(`/customers/${id}/activities`, { body: { kind, body } }); setBody(""); reload(); }}>Log</Button>
       </div>}
       {!data ? <Spinner /> : data.length === 0 ? <EmptyState title="No activity logged" /> : (
-        <ul className="divide-y divide-border">{data.map((a) => <li key={a.id} className="py-2 text-sm"><Badge>{a.kind}</Badge> {a.body}<div className="text-xs text-muted">{a.actor_name} · {dateTime(a.occurred_at)}</div></li>)}</ul>
+        <ul className="divide-y divide-border">{data.map((a) => <li key={a.id} className="flex gap-3 py-2.5 text-sm"><Avatar name={a.actor_name ?? "System"} size="sm" /><div className="min-w-0"><Badge>{a.kind}</Badge> {a.body}<div className="text-xs text-muted">{a.actor_name} · {dateTime(a.occurred_at)}</div></div></li>)}</ul>
       )}
     </Card>
   );

@@ -34,6 +34,7 @@
   - Storage keys are random, so user-supplied names never become paths, and path traversal is blocked on the local backend.
   - Documents are stored privately (files `0600`, directory `0700`, or a private bucket).
   - Downloads require auth and permission checks, use `Content-Disposition: attachment` and a restrictive CSP, and are logged. Signed URLs live 5 minutes and are issued only after the authorization check.
+- **Profile photos:** PNG/JPEG/WEBP only (detected from the bytes; SVG rejected), ≤ 2 MB, random private storage keys, served with `nosniff` and a sandbox CSP. Staff photos are visible to staff only and customer photos only to their owner. Changes are audited.
 - **Exports:** CSV and Excel cells are neutralised against formula injection.
 - **Audit log:** covers sign-ins (including failures and lockouts), user, role and permission changes, settings and configuration changes, status changes, customs, documents (sensitive downloads), invoices, payments, credit notes, claims, exports and portal actions. It is append-only at the application level and enforced by DB grants in production. Secrets (password and token hashes, storage keys) are stripped from snapshots.
 - **Logging:** structured JSON with request IDs. Passwords, tokens and cookies are never logged.

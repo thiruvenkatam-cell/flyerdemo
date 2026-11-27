@@ -53,6 +53,7 @@ class User(UUIDPk, Timestamps, Base):
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    avatar_key: Mapped[str | None] = mapped_column(String(255))  # private object-storage key of the profile photo
     roles: Mapped[list[Role]] = relationship(secondary=user_roles, lazy="selectin")
 
     @property
@@ -77,6 +78,7 @@ class PortalUser(UUIDPk, Timestamps, Base):
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     email_notifications: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
+    avatar_key: Mapped[str | None] = mapped_column(String(255))
     memberships: Mapped[list["PortalMembership"]] = relationship(back_populates="portal_user", lazy="selectin")
 
 

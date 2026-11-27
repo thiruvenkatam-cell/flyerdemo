@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { use, useState } from "react";
 import { apiErrors } from "@/components/form-helpers";
 import { UserSelect } from "@/components/pickers";
-import { Alert, Badge, Button, Card, Dialog, EmptyState, ErrorBox, Field, Input, KV, LinkButton, PageHeader, Select, Spinner, StatusBadge, useToast } from "@/components/ui";
+import { Alert, Avatar, Badge, Button, Card, Dialog, EmptyState, ErrorBox, Field, Input, KV, LinkButton, PageHeader, Select, Spinner, StatusBadge, useToast } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useStaff } from "@/lib/auth";
 import { date, dateTime } from "@/lib/format";
@@ -71,7 +71,7 @@ export default function LeadDetail({ params }: { params: Promise<{ id: string }>
               <Button disabled={!note.trim()} onClick={async () => { await api(`/leads/${id}/activities`, { body: { kind, body: note } }); setNote(""); reload(); }}>Log</Button>
             </div>}
             {l.activities.length === 0 ? <EmptyState title="No activity yet" /> : (
-              <ul className="divide-y divide-border">{l.activities.map((a) => <li key={a.id} className="py-2 text-sm"><Badge>{a.kind.replace("_", " ")}</Badge> {a.body}<div className="text-xs text-muted">{a.actor_name ?? "System"} · {dateTime(a.occurred_at)}</div></li>)}</ul>
+              <ul className="divide-y divide-border">{l.activities.map((a) => <li key={a.id} className="flex gap-3 py-2.5 text-sm"><Avatar name={a.actor_name ?? "System"} size="sm" /><div className="min-w-0"><Badge>{a.kind.replace("_", " ")}</Badge> {a.body}<div className="text-xs text-muted">{a.actor_name ?? "System"} · {dateTime(a.occurred_at)}</div></div></li>)}</ul>
             )}
           </Card>
         </div>

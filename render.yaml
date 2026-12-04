@@ -1,0 +1,78 @@
+# Render Blueprint — demo hosting for the Flyer CRM.
+# Deploy: Render dashboard → New → Blueprint → pick this repo (you'll be asked for ADMIN_EMAIL / ADMIN_PASSWORD).
+#
+# Demo limitations (fine for showing the app, NOT for real customer data):
+#  - Free Postgres expires after 30 days; free web services sleep after ~15 min idle (first request is slow).
+#  - Uploaded documents use local disk, which is wiped on every deploy/restart (use R2/S3 for real use).
+#  - Emails are logged only (EMAIL_PROVIDER=console); no background worker (needs a paid plan).
+#  - If Render gives a service a different URL than below (name already taken), update
+#    BACKEND_INTERNAL_URL / FRONTEND_BASE_URL to the real URLs and redeploy the web service.
+
+databases:
+  - name: flyerdemo-db
+    plan: free
+    databaseName: flyer
+    user: flyer
+
+services:
+  - type: web
+    name: flyerdemo-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    startCommand: bash render-start.sh
+    healthCheckPath: /api/health/live
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: flyerdemo-db
+          property: connectionString
+      - key: DATABASE_POOL_SIZE
+        value: "5"
+      - key: AUTH_SECRET_KEY
+        generateValue: true
+      - key: AUTH_COOKIE_SECURE
+        value: "true"
+      - key: FRONTEND_BASE_URL
+        value: https://flyerdemo-web.onrender.com
+      - key: BACKEND_BASE_URL
+        value: https://flyerdemo-api.onrender.com
+      - key: STORAGE_BACKEND
+        value: local
+      - key: EMAIL_PROVIDER
+        value: console
+      - key: LOG_JSON
+        value: "true"
+      - key: WEB_CONCURRENCY
+        value: "2"
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_NAME
+        value: Administrator
+
+  - type: web
+    name: flyerdemo-web
+    runtime: node
+    plan: free
+    rootDir: frontend
+    # Standalone output needs static assets copied next to server.js.
+    buildCommand: npm ci && npm run build && cp -r .next/static .next/standalone/.next/ && cp -r public .next/standalone/
+    startCommand: node .next/standalone/server.js
+    envVars:
+      - key: NODE_VERSION
+        value: 22.12.0
+      - key: HOSTNAME
+        value: 0.0.0.0
+      - key: NEXT_TELEMETRY_DISABLED
+        value: "1"
+      # Next.js proxies /api/* here so auth cookies stay on the web service's origin.
+      # Read at BUILD time — change it and redeploy if the API URL differs.
+      - key: BACKEND_INTERNAL_URL
+        value: https://flyerdemo-api.onrender.com

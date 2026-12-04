@@ -44,6 +44,10 @@ Development accounts are created by `seed-dev` (password `FlyerDev#2026!`, devel
 
 API docs: `http://localhost:8000/api/docs` (disabled in production).
 
+## Demo hosting on Render
+
+`render.yaml` is a Render Blueprint: free Postgres, the API (`flyerdemo-api`) and the web app (`flyerdemo-web`, which proxies `/api` to the API). In Render, choose **New → Blueprint**, pick this repo, and enter `ADMIN_EMAIL` / `ADMIN_PASSWORD` for the first super admin (password: 12+ characters with mixed character types). It runs `APP_ENV=production`, so no dev seed data is loaded. This setup is for demos only: free Postgres expires after 30 days, uploads go to temporary disk, emails are only logged and there is no background worker. See the comments in `render.yaml`. For real use, follow [DEPLOYMENT](docs/DEPLOYMENT.md).
+
 ## Tests and checks
 
 ```bash
